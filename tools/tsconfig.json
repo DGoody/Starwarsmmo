@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "outDir": "../node_modules/.tsbuild/tools",
+    "rootDir": ".."
+  },
+  "include": ["src", "test", "../server/src"],
+  "references": [{ "path": "../shared" }, { "path": "../server" }]
+}

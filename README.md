@@ -1,0 +1,52 @@
+# Outer Rim Trade — Star Wars browser MMO (fan project)
+
+Free, non-commercial, text/UI-driven economy + politics MMO. **Status: M1 (foundation) complete.**
+No official art, logos or audio; visuals are procedural SVG/CSS. Star Wars is Lucasfilm/Disney IP.
+
+## Run locally
+
+Requirements: Node 22+, PostgreSQL 16 (or `docker compose up -d db`).
+
+```bash
+npm install
+cp .env.example .env          # optional; defaults match docker-compose
+docker compose up -d db       # or point DATABASE_URL at your own Postgres
+npm run dev                   # server :3000 (migrates + loads content on boot) and client :5173
+```
+
+Open http://localhost:5173, register, create a character, click a planet, **Travel**.
+Travel takes real time; set `TIME_SCALE=60` (e.g. `TIME_SCALE=60 npm run dev`) to make an hour pass in a minute.
+
+Production-ish: `npm run build && npm start` serves the built client from the server on :3000.
+
+| Command                                          | What it does                                                          |
+| ------------------------------------------------ | --------------------------------------------------------------------- |
+| `npm test`                                       | Vitest (needs Postgres; uses the `swmmo_test` DB, recreated each run) |
+| `npm run typecheck` / `lint` / `format:check`    | tsc + svelte-check / ESLint / Prettier                                |
+| `npm run db:migrate`, `content:load`, `db:reset` | DB tools                                                              |
+| `npm run ledger:verify`                          | Checks ledger invariants on a live DB (exit 1 on violation)           |
+
+## Layout
+
+- `shared/` types, command payload schemas (zod), seeded RNG, pathfinding/travel formulas
+- `server/` Fastify + `pg`; `migrations/*.sql`; command pipeline, ledger, jobs scheduler, WebSocket hub
+- `client/` Svelte 5 + Vite; SVG galaxy map
+- `content/` `galaxy.json` (systems, hyperlanes, planets, locations) — validated and upserted by the loader
+- `tools/` admin scripts
+
+## Architecture notes
+
+- **Command pipeline** (`server/src/pipeline.ts`): zod-validate → one DB transaction (handler + ledger postings + job enqueues + audit row in `command_log`) → commit → push events. All client mutations go through `POST /api/command`.
+- **Ledger** (`ledger.ts`): append-only, double-entry. Accounts are `char:<id>` / `sys:<name>`; each asset (`credits`, `item:*`) sums to zero per posting. Enforced in the DB: update/delete/truncate triggers, plus a deferred constraint trigger that rejects unbalanced postings at commit. `characters.credits` is a cached balance (CHECK >= 0, row-locked on update) that tests and `ledger:verify` reconcile against the ledger.
+- **Jobs** (`jobs.ts`): `jobs` table with `run_at`. Each job is claimed with `FOR UPDATE SKIP LOCKED` and its handler runs _in the same transaction_ that marks it done, so a crash rolls both back and the job is retried; multiple schedulers are safe. Handlers also re-check state, so duplicate runs are no-ops. Failures retry with exponential backoff, then `failed` after 5 attempts. Jobs that fell due during downtime run at boot.
+
+## Decisions where the plan was ambiguous
+
+- **Svelte 5** chosen for the client. **No build step for the server**: runs TypeScript via `tsx` (workspace packages export `.ts` directly); fine for a single VPS.
+- **Job queue is a plain `jobs` table** (not pg-boss) — less magic, transactional with game state.
+- **Auth**: username/password (scrypt) + opaque session tokens stored hashed in `sessions`; REST uses `Authorization: Bearer`, WebSocket uses `?token=`. One character per account for now.
+- **Double-entry ledger** rather than single-sided rows, so "credits conserved" is a checkable invariant. Mint (`sys:mint`) funds starting credits (5,000); travel fees go to `sys:fees` (a sink).
+- **Travel**: Dijkstra over hyperlanes; fee = ceil(base seconds / 6); `TIME_SCALE` divides duration for dev/sim. Arrival lands you at the planet's spaceport. No cancel/interrupt yet.
+- **Galaxy is 12 systems / 3 playable planets** for the slice (not 200); content format already supports growth. Content is JSON only (no YAML).
+- Content loader only upserts; it does not delete removed content (safe by default).
+- Not done (out of M1): rate limiting, password reset, character deletion, CI config.

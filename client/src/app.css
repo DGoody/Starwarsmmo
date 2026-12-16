@@ -1,0 +1,75 @@
+:root {
+  --bg: #07090f;
+  --panel: #0e1320;
+  --line: #1f2a44;
+  --text: #cfd8ee;
+  --dim: #7c89a8;
+  --accent: #f2b84b;
+  --ok: #5fd39a;
+  --bad: #ef6a6a;
+  color-scheme: dark;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+h1 {
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+h2 {
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+button {
+  background: #17203a;
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  font: inherit;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+input {
+  background: #0a0e18;
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  width: 100%;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 1rem;
+}
+.err {
+  color: var(--bad);
+}
+.dim {
+  color: var(--dim);
+}
+.ok {
+  color: var(--ok);
+}

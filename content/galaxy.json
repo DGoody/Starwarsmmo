@@ -1,0 +1,116 @@
+{
+  "systems": [
+    { "slug": "corellia", "name": "Corellia", "x": 300, "y": 430, "sector": "Core Worlds" },
+    { "slug": "coruscant", "name": "Coruscant", "x": 360, "y": 340, "sector": "Core Worlds" },
+    { "slug": "alderaan", "name": "Alderaan", "x": 440, "y": 380, "sector": "Core Worlds" },
+    { "slug": "kuat", "name": "Kuat", "x": 400, "y": 270, "sector": "Core Worlds" },
+    { "slug": "nar-shaddaa", "name": "Nar Shaddaa", "x": 560, "y": 250, "sector": "Hutt Space" },
+    { "slug": "nal-hutta", "name": "Nal Hutta", "x": 640, "y": 200, "sector": "Hutt Space" },
+    { "slug": "ord-mantell", "name": "Ord Mantell", "x": 560, "y": 440, "sector": "Mid Rim" },
+    { "slug": "anoat", "name": "Anoat", "x": 640, "y": 340, "sector": "Mid Rim" },
+    { "slug": "tatooine", "name": "Tatooine", "x": 780, "y": 470, "sector": "Outer Rim" },
+    { "slug": "geonosis", "name": "Geonosis", "x": 720, "y": 560, "sector": "Outer Rim" },
+    { "slug": "hoth", "name": "Hoth", "x": 820, "y": 330, "sector": "Outer Rim" },
+    { "slug": "yavin", "name": "Yavin", "x": 880, "y": 220, "sector": "Outer Rim" }
+  ],
+  "lanes": [
+    { "a": "corellia", "b": "coruscant", "seconds": 600 },
+    { "a": "coruscant", "b": "alderaan", "seconds": 480 },
+    { "a": "coruscant", "b": "kuat", "seconds": 420 },
+    { "a": "kuat", "b": "nar-shaddaa", "seconds": 900 },
+    { "a": "alderaan", "b": "ord-mantell", "seconds": 840 },
+    { "a": "alderaan", "b": "anoat", "seconds": 900 },
+    { "a": "corellia", "b": "ord-mantell", "seconds": 1020 },
+    { "a": "nar-shaddaa", "b": "nal-hutta", "seconds": 360 },
+    { "a": "nar-shaddaa", "b": "anoat", "seconds": 660 },
+    { "a": "ord-mantell", "b": "tatooine", "seconds": 1500 },
+    { "a": "anoat", "b": "tatooine", "seconds": 1200 },
+    { "a": "anoat", "b": "hoth", "seconds": 780 },
+    { "a": "tatooine", "b": "geonosis", "seconds": 540 },
+    { "a": "hoth", "b": "yavin", "seconds": 720 },
+    { "a": "nal-hutta", "b": "yavin", "seconds": 1260 }
+  ],
+  "planets": [
+    {
+      "slug": "corellia",
+      "system": "corellia",
+      "name": "Corellia",
+      "kind": "temperate industrial world",
+      "description": "Shipyard capital of the Core. Gantries crowd the orbital lanes and every other hauler captain claims to have been born in a Corellian drydock.",
+      "locations": [
+        {
+          "slug": "coronet-spaceport",
+          "kind": "spaceport",
+          "name": "Coronet Spaceport",
+          "description": "Sprawling civilian port; customs officers are underpaid and overworked."
+        },
+        {
+          "slug": "drydock-cantina",
+          "kind": "cantina",
+          "name": "The Rusty Drydock",
+          "description": "Welders, haulers and a house band that only knows two songs."
+        },
+        {
+          "slug": "tarnished-wilds",
+          "kind": "wilds",
+          "name": "Tarnished Plains",
+          "description": "Abandoned foundry country, rich with salvage and scrap-ore seams."
+        }
+      ]
+    },
+    {
+      "slug": "nar-shaddaa",
+      "system": "nar-shaddaa",
+      "name": "Nar Shaddaa",
+      "kind": "city-moon",
+      "description": "The Smugglers' Moon: one endless neon-lit city stacked a hundred levels deep. Hutt law is whatever the Hutt in the room says it is.",
+      "locations": [
+        {
+          "slug": "hutt-ward-spaceport",
+          "kind": "spaceport",
+          "name": "Hutt Ward Docks",
+          "description": "Landing fees are negotiable. Everything else is too."
+        },
+        {
+          "slug": "corellian-sector-cantina",
+          "kind": "cantina",
+          "name": "Corellian Sector Bar",
+          "description": "Information changes hands here faster than credits."
+        },
+        {
+          "slug": "undercity",
+          "kind": "wilds",
+          "name": "The Undercity",
+          "description": "Levels where the sun never reaches. Locals say not to go. Locals are lying about why."
+        }
+      ]
+    },
+    {
+      "slug": "tatooine",
+      "system": "tatooine",
+      "name": "Tatooine",
+      "kind": "twin-sun desert world",
+      "description": "A dune sea at the edge of civilization, where moisture farmers and crime lords share the same sand and very little else.",
+      "locations": [
+        {
+          "slug": "mos-eisen-spaceport",
+          "kind": "spaceport",
+          "name": "Mos Eisley Landing",
+          "description": "A hive of docking bays under a pitiless sun. Ask no questions."
+        },
+        {
+          "slug": "dune-cantina",
+          "kind": "cantina",
+          "name": "The Wretched Hive",
+          "description": "Cool, dim and loud. No droids past the door."
+        },
+        {
+          "slug": "jundland-wastes",
+          "kind": "wilds",
+          "name": "Jundland Wastes",
+          "description": "Canyons, sandcrawlers and ancient ruins."
+        }
+      ]
+    }
+  ]
+}

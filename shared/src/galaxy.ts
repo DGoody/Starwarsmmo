@@ -1,0 +1,111 @@
+/** Galaxy graph types and pure pathfinding / travel formulas shared by client and server. */
+
+export interface SystemInfo {
+  id: number;
+  slug: string;
+  name: string;
+  x: number;
+  y: number;
+  sector: string;
+}
+export interface LaneInfo {
+  a: number; // system id
+  b: number; // system id
+  seconds: number; // base travel time in seconds (before TIME_SCALE)
+}
+export interface LocationInfo {
+  id: number;
+  slug: string;
+  kind: string;
+  name: string;
+  description: string;
+}
+export interface PlanetInfo {
+  id: number;
+  slug: string;
+  systemId: number;
+  name: string;
+  kind: string;
+  description: string;
+  locations: LocationInfo[];
+}
+export interface GalaxyData {
+  systems: SystemInfo[];
+  lanes: LaneInfo[];
+  planets: PlanetInfo[];
+}
+
+/** Time to hop between planets inside the same system, in base seconds. */
+export const INTRA_SYSTEM_SECONDS = 90;
+/** Base seconds per travel-fee credit (fee = ceil(baseSeconds / TRAVEL_FEE_DIVISOR)). */
+export const TRAVEL_FEE_DIVISOR = 6;
+
+export interface TravelPlan {
+  systemPath: number[]; // system ids, inclusive of both ends
+  baseSeconds: number;
+  fee: number;
+}
+
+/** Dijkstra over hyperlanes between two planets. Returns null if unreachable or same planet. */
+export function planTravel(
+  galaxy: GalaxyData,
+  fromPlanetId: number,
+  toPlanetId: number,
+): TravelPlan | null {
+  if (fromPlanetId === toPlanetId) return null;
+  const from = galaxy.planets.find((p) => p.id === fromPlanetId);
+  const to = galaxy.planets.find((p) => p.id === toPlanetId);
+  if (!from || !to) return null;
+
+  let systemPath: number[];
+  let baseSeconds: number;
+  if (from.systemId === to.systemId) {
+    systemPath = [from.systemId];
+    baseSeconds = INTRA_SYSTEM_SECONDS;
+  } else {
+    const adj = new Map<number, { to: number; seconds: number }[]>();
+    const add = (x: number, y: number, seconds: number) => {
+      const list = adj.get(x) ?? [];
+      list.push({ to: y, seconds });
+      adj.set(x, list);
+    };
+    for (const l of galaxy.lanes) {
+      add(l.a, l.b, l.seconds);
+      add(l.b, l.a, l.seconds);
+    }
+    const dist = new Map<number, number>([[from.systemId, 0]]);
+    const prev = new Map<number, number>();
+    const done = new Set<number>();
+    // Galaxy is ~200 nodes; a linear-scan Dijkstra is plenty.
+    for (;;) {
+      let u: number | null = null;
+      let best = Infinity;
+      for (const [id, d] of dist) {
+        if (!done.has(id) && d < best) {
+          best = d;
+          u = id;
+        }
+      }
+      if (u === null || u === to.systemId) break;
+      done.add(u);
+      for (const e of adj.get(u) ?? []) {
+        const nd = best + e.seconds;
+        if (nd < (dist.get(e.to) ?? Infinity)) {
+          dist.set(e.to, nd);
+          prev.set(e.to, u);
+        }
+      }
+    }
+    const total = dist.get(to.systemId);
+    if (total === undefined) return null;
+    systemPath = [to.systemId];
+    while (systemPath[0] !== from.systemId) systemPath.unshift(prev.get(systemPath[0]!)!);
+    baseSeconds = total + INTRA_SYSTEM_SECONDS; // launch + landing overhead
+  }
+  return { systemPath, baseSeconds, fee: Math.ceil(baseSeconds / TRAVEL_FEE_DIVISOR) };
+}
+
+/** Real-time duration of a trip given the server's TIME_SCALE (>=1 speeds things up). */
+export function scaledSeconds(baseSeconds: number, timeScale: number): number {
+  return Math.max(1, Math.round(baseSeconds / timeScale));
+}
