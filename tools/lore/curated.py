@@ -58,4 +58,4 @@ ROUTES = ["Corellian Run","Hydian Way","Perlemian Trade Route","Rimma Trade Rout
  "Death Wind Corridor","Incisor Sidestep","Burke's Trailing","Commenor Run","Herglic Alley","Braxant Run","Salin Corridor",
  "Biox Detour","Bothawui–Druckenwell hyperlane","Fedalle–Kuat hyperlane","Gerrenthum–Eriadu hyperlane","Ison Trade Corridor","Junction-Tierell Loop","Kaaga Run","Karfeddion–Eriadu hyperlane","Kessel Run","Koros Trunk Line","Lipsec Run","Manda Merchant Route","Manda–Mon Gazza hyperlane","Myto's Arrow","Nightroad","Overic Griplink","Pinooran Spur","Quellor Run","Sanity Skip","Secret Phoenix Cell route","Shapani Bypass","Shipwrights' Trace","Stassia Alley","The Crystal Passage","Tosste Spur","Veragi Trade Route","Yavin Bypass"]
 
-PLAYABLE = {"Corellia","Nar Shaddaa","Tatooine"}
+PLAYABLE = {"Corellia","Nar Shaddaa","Tatooine","Coruscant","Alderaan","Kuat","Ord Mantell","Nal Hutta","Kessel","Yavin 4","Kashyyyk","Mon Cala","Geonosis"}

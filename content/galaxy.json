@@ -692,7 +692,28 @@
    "system": "coruscant",
    "name": "Coruscant",
    "kind": "ecumenopolis, city",
-   "description": ""
+   "description": "The planet-wide city at the heart of the galaxy, now the seat of the Empire. Billions of lives are stacked in towers that reach from the surface-lost depths to the sunlit spires.",
+   "playable": true,
+   "locations": [
+    {
+     "slug": "galactic-city-spaceport",
+     "kind": "spaceport",
+     "name": "Galactic City Spaceport",
+     "description": "Imperial-run docking complex; every manifest is read twice."
+    },
+    {
+     "slug": "outlander-club",
+     "kind": "cantina",
+     "name": "The Outlander Club",
+     "description": "Off-worlders and fixers drink where the lights never dim and no one gives a real name."
+    },
+    {
+     "slug": "level-1313",
+     "kind": "wilds",
+     "name": "Level 1313",
+     "description": "The forgotten lower levels, where the law is a rumour and the air tastes of old machinery."
+    }
+   ]
   },
   {
    "slug": "corellia",
@@ -755,14 +776,50 @@
    "system": "alderaan",
    "name": "Alderaan",
    "kind": "terrestrial, forest, mountain",
-   "description": ""
+   "description": "A peaceful highland world of mountain cities and old families, famed for its culture and its quiet resistance to Imperial overreach.",
+   "playable": true,
+   "locations": [
+    {
+     "slug": "aldera-spaceport",
+     "kind": "spaceport",
+     "name": "Aldera Spaceport",
+     "description": "A tidy, well-run port in the capital; customs here are polite and thorough."
+    },
+    {
+     "slug": "aldera-market",
+     "kind": "market",
+     "name": "Aldera Market",
+     "description": "Craftsmen and farmers sell regional goods under the watch of unusually friendly guards."
+    },
+    {
+     "slug": "alderaan-highlands",
+     "kind": "wilds",
+     "name": "The Highlands",
+     "description": "Forested mountains and alpine lakes beyond the city limits."
+    }
+   ]
   },
   {
    "slug": "kuat",
    "system": "kuat",
    "name": "Kuat",
    "kind": "terrestrial",
-   "description": ""
+   "description": "Home of the great shipyards. Kuat Drive Yards turns out the warships of the fleet, and the whole world answers to the yard foremen.",
+   "playable": true,
+   "locations": [
+    {
+     "slug": "kuat-orbital-docks",
+     "kind": "spaceport",
+     "name": "Kuat Orbital Docks",
+     "description": "Enormous orbital gantries where hull plates are bolted by the kilometre."
+    },
+    {
+     "slug": "yard-workers-canteen",
+     "kind": "cantina",
+     "name": "The Foremen's Canteen",
+     "description": "Shift workers trade rumours of fleet orders over bad caf."
+    }
+   ]
   },
   {
    "slug": "chandrila",
@@ -849,7 +906,22 @@
    "system": "mon-cala",
    "name": "Mon Cala",
    "kind": "ocean",
-   "description": ""
+   "description": "An ocean world of floating cities and deep-sea shipyards, home to the Mon Calamari and the Quarren. The Empire has tried to bend both to its will.",
+   "playable": true,
+   "locations": [
+    {
+     "slug": "mon-cala-docks",
+     "kind": "spaceport",
+     "name": "Mon Cala Surface Docks",
+     "description": "Floating docks that rise and fall with the swells."
+    },
+    {
+     "slug": "coral-quarter",
+     "kind": "market",
+     "name": "The Coral Quarter",
+     "description": "Shoals of traders and shipwrights work above the reef-cities."
+    }
+   ]
   },
   {
    "slug": "sullust",
@@ -870,7 +942,28 @@
    "system": "kashyyyk",
    "name": "Kashyyyk",
    "kind": "terrestrial, forest, jungle",
-   "description": ""
+   "description": "The towering forest homeworld of the Wookiees, now squeezed under Imperial occupation. Great wroshyr trees hold cities in their branches.",
+   "playable": true,
+   "locations": [
+    {
+     "slug": "kachirho-platforms",
+     "kind": "spaceport",
+     "name": "Kachirho Landing Platforms",
+     "description": "Wooden-and-durasteel platforms hung high in the branches."
+    },
+    {
+     "slug": "wroshyr-market",
+     "kind": "market",
+     "name": "The Treetop Market",
+     "description": "Wookiee craftsmen sell carved goods and weaponry far above the forest floor."
+    },
+    {
+     "slug": "shadowlands",
+     "kind": "wilds",
+     "name": "The Shadowlands",
+     "description": "The dark lower forest, where the Wookiees tell their young not to wander."
+    }
+   ]
   },
   {
    "slug": "trandosha",
@@ -914,7 +1007,28 @@
    "system": "bright-jewel",
    "name": "Ord Mantell",
    "kind": "terrestrial, mountain",
-   "description": ""
+   "description": "A mid-rim junction world beloved by mercenaries, smugglers and anyone who needs to disappear for a week. Law enforcement is mostly decorative.",
+   "playable": true,
+   "locations": [
+    {
+     "slug": "worlport",
+     "kind": "spaceport",
+     "name": "Worlport",
+     "description": "Crowded and loud, with docking bays for every kind of cargo and no kind of questions."
+    },
+    {
+     "slug": "mantell-cantina",
+     "kind": "cantina",
+     "name": "The Bounty Board",
+     "description": "Contracts are pinned to the wall and settled out back."
+    },
+    {
+     "slug": "mantell-highlands",
+     "kind": "wilds",
+     "name": "Mantell Highlands",
+     "description": "Rugged hills hiding more than a few pirate caches."
+    }
+   ]
   },
   {
    "slug": "quantxi",
@@ -936,7 +1050,22 @@
    "system": "kessel",
    "name": "Kessel",
    "kind": "terrestrial, spice, mining",
-   "description": ""
+   "description": "A bleak mining world whose spice mines feed the Hutts and the Empire alike. Prison labour digs it out, and the pilots who run past the Maw are paid in danger.",
+   "playable": true,
+   "locations": [
+    {
+     "slug": "kessel-landing",
+     "kind": "spaceport",
+     "name": "Kessel Landing",
+     "description": "A dusty, guarded pad where cargo is counted before the pilot is."
+    },
+    {
+     "slug": "spice-mines",
+     "kind": "mine",
+     "name": "The Spice Mines",
+     "description": "Deep tunnels of glitterstim, worked by labour no one admits to owning."
+    }
+   ]
   },
   {
    "slug": "senna",
@@ -985,8 +1114,29 @@
    "system": "yavin",
    "name": "Yavin 4",
    "kind": "moon, jungle",
-   "description": "",
-   "parent": "yavin-prime"
+   "description": "A jungle moon of the gas giant Yavin, dotted with ancient Massassi temples. Rebel cells use the ruins as a hidden base.",
+   "parent": "yavin-prime",
+   "playable": true,
+   "locations": [
+    {
+     "slug": "massassi-landing-field",
+     "kind": "spaceport",
+     "name": "Massassi Landing Field",
+     "description": "A cleared strip between the temples, hidden under the canopy."
+    },
+    {
+     "slug": "great-temple",
+     "kind": "ruins",
+     "name": "The Great Temple",
+     "description": "A massive stone pyramid, repurposed by the Alliance as a hangar and command centre."
+    },
+    {
+     "slug": "yavin-jungle",
+     "kind": "wilds",
+     "name": "The Jungle",
+     "description": "Dense rainforest crawling with life. It's easy to get lost."
+    }
+   ]
   },
   {
    "slug": "yavin-8",
@@ -1059,7 +1209,28 @@
    "system": "geonosis",
    "name": "Geonosis",
    "kind": "desert, mesa",
-   "description": ""
+   "description": "A red desert world of towering hive spires, long dominated by the insectoid Geonosians. The Empire has taken over their foundries and kept a watchful eye on their secrets.",
+   "playable": true,
+   "locations": [
+    {
+     "slug": "geonosis-landing-pads",
+     "kind": "spaceport",
+     "name": "Geonosis Landing Pads",
+     "description": "Narrow pads cut into the mesas, patrolled by both Geonosian sentries and Imperial walkers."
+    },
+    {
+     "slug": "petranaki-arena",
+     "kind": "market",
+     "name": "Petranaki Arena",
+     "description": "The infamous arena, now a trading ground where traders sell to the hive and the Empire alike."
+    },
+    {
+     "slug": "stalgasin-hive",
+     "kind": "wilds",
+     "name": "Stalgasin Hive",
+     "description": "Tunnels and spires of the great hive. Outsiders are tolerated, barely."
+    }
+   ]
   },
   {
    "slug": "utapau",
@@ -1143,7 +1314,28 @@
    "system": "ytoub",
    "name": "Nal Hutta",
    "kind": "swamp",
-   "description": ""
+   "description": "Homeworld of the Hutts: a humid, swamp-choked world run by crime clans who hold court in lavish estates above the muck.",
+   "playable": true,
+   "locations": [
+    {
+     "slug": "nal-hutta-spaceport",
+     "kind": "spaceport",
+     "name": "Nal Hutta Spaceport",
+     "description": "Hutt-run docks where every fee has a second, unwritten fee behind it."
+    },
+    {
+     "slug": "hutt-estates",
+     "kind": "market",
+     "name": "The Clan Estates",
+     "description": "Palaces and trading halls where favours are the only coin that matters."
+    },
+    {
+     "slug": "nal-hutta-swamps",
+     "kind": "wilds",
+     "name": "The Sump Swamps",
+     "description": "Steaming bogs full of things that are happy to eat strangers."
+    }
+   ]
   },
   {
    "slug": "nar-shaddaa",

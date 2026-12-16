@@ -21,7 +21,7 @@
   <h1>Create your character</h1>
   <p><input placeholder="name" bind:value={name} /></p>
   <h2>Starting world</h2>
-  {#each galaxy.planets as p (p.id)}
+  {#each galaxy.planets.filter((p) => p.playable) as p (p.id)}
     <label style="display:block;margin:.5rem 0">
       <input type="radio" style="width:auto" bind:group={start} value={p.slug} />
       {p.name}

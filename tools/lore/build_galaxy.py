@@ -33,6 +33,43 @@ PLAYABLE_DATA = {
    ("mos-eisley-spaceport","spaceport","Mos Eisley Spaceport","A hive of docking bays under a pitiless twin-sun glare. Ask no questions."),
    ("chalmuns-cantina","cantina","Chalmun's Spaceport Cantina","Cool, dim and loud. No droids past the door."),
    ("jundland-wastes","wilds","Jundland Wastes","Canyons, sandcrawlers and ancient ruins.")]),
+ "Coruscant": ("The planet-wide city at the heart of the galaxy, now the seat of the Empire. Billions of lives are stacked in towers that reach from the surface-lost depths to the sunlit spires.", [
+   ("galactic-city-spaceport","spaceport","Galactic City Spaceport","Imperial-run docking complex; every manifest is read twice."),
+   ("outlander-club","cantina","The Outlander Club","Off-worlders and fixers drink where the lights never dim and no one gives a real name."),
+   ("level-1313","wilds","Level 1313","The forgotten lower levels, where the law is a rumour and the air tastes of old machinery.")]),
+ "Alderaan": ("A peaceful highland world of mountain cities and old families, famed for its culture and its quiet resistance to Imperial overreach.", [
+   ("aldera-spaceport","spaceport","Aldera Spaceport","A tidy, well-run port in the capital; customs here are polite and thorough."),
+   ("aldera-market","market","Aldera Market","Craftsmen and farmers sell regional goods under the watch of unusually friendly guards."),
+   ("alderaan-highlands","wilds","The Highlands","Forested mountains and alpine lakes beyond the city limits.")]),
+ "Kuat": ("Home of the great shipyards. Kuat Drive Yards turns out the warships of the fleet, and the whole world answers to the yard foremen.", [
+   ("kuat-orbital-docks","spaceport","Kuat Orbital Docks","Enormous orbital gantries where hull plates are bolted by the kilometre."),
+   ("yard-workers-canteen","cantina","The Foremen's Canteen","Shift workers trade rumours of fleet orders over bad caf.")]),
+ "Ord Mantell": ("A mid-rim junction world beloved by mercenaries, smugglers and anyone who needs to disappear for a week. Law enforcement is mostly decorative.", [
+   ("worlport","spaceport","Worlport","Crowded and loud, with docking bays for every kind of cargo and no kind of questions."),
+   ("mantell-cantina","cantina","The Bounty Board","Contracts are pinned to the wall and settled out back."),
+   ("mantell-highlands","wilds","Mantell Highlands","Rugged hills hiding more than a few pirate caches.")]),
+ "Nal Hutta": ("Homeworld of the Hutts: a humid, swamp-choked world run by crime clans who hold court in lavish estates above the muck.", [
+   ("nal-hutta-spaceport","spaceport","Nal Hutta Spaceport","Hutt-run docks where every fee has a second, unwritten fee behind it."),
+   ("hutt-estates","market","The Clan Estates","Palaces and trading halls where favours are the only coin that matters."),
+   ("nal-hutta-swamps","wilds","The Sump Swamps","Steaming bogs full of things that are happy to eat strangers.")]),
+ "Kessel": ("A bleak mining world whose spice mines feed the Hutts and the Empire alike. Prison labour digs it out, and the pilots who run past the Maw are paid in danger.", [
+   ("kessel-landing","spaceport","Kessel Landing","A dusty, guarded pad where cargo is counted before the pilot is."),
+   ("spice-mines","mine","The Spice Mines","Deep tunnels of glitterstim, worked by labour no one admits to owning.")]),
+ "Yavin 4": ("A jungle moon of the gas giant Yavin, dotted with ancient Massassi temples. Rebel cells use the ruins as a hidden base.", [
+   ("massassi-landing-field","spaceport","Massassi Landing Field","A cleared strip between the temples, hidden under the canopy."),
+   ("great-temple","ruins","The Great Temple","A massive stone pyramid, repurposed by the Alliance as a hangar and command centre."),
+   ("yavin-jungle","wilds","The Jungle","Dense rainforest crawling with life. It's easy to get lost.")]),
+ "Kashyyyk": ("The towering forest homeworld of the Wookiees, now squeezed under Imperial occupation. Great wroshyr trees hold cities in their branches.", [
+   ("kachirho-platforms","spaceport","Kachirho Landing Platforms","Wooden-and-durasteel platforms hung high in the branches."),
+   ("wroshyr-market","market","The Treetop Market","Wookiee craftsmen sell carved goods and weaponry far above the forest floor."),
+   ("shadowlands","wilds","The Shadowlands","The dark lower forest, where the Wookiees tell their young not to wander.")]),
+ "Mon Cala": ("An ocean world of floating cities and deep-sea shipyards, home to the Mon Calamari and the Quarren. The Empire has tried to bend both to its will.", [
+   ("mon-cala-docks","spaceport","Mon Cala Surface Docks","Floating docks that rise and fall with the swells."),
+   ("coral-quarter","market","The Coral Quarter","Shoals of traders and shipwrights work above the reef-cities.")]),
+ "Geonosis": ("A red desert world of towering hive spires, long dominated by the insectoid Geonosians. The Empire has taken over their foundries and kept a watchful eye on their secrets.", [
+   ("geonosis-landing-pads","spaceport","Geonosis Landing Pads","Narrow pads cut into the mesas, patrolled by both Geonosian sentries and Imperial walkers."),
+   ("petranaki-arena","market","Petranaki Arena","The infamous arena, now a trading ground where traders sell to the hive and the Empire alike."),
+   ("stalgasin-hive","wilds","Stalgasin Hive","Tunnels and spires of the great hive. Outsiders are tolerated, barely.")]),
 }
 
 # --- systems ------------------------------------------------------------------------------

@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { planTravel } from '@swmmo/shared';
 import { withTx } from '../src/db';
 import { charAccount, ledgerBalance, postLedger, SYS_FEES, verifyLedger } from '../src/ledger';
 import { makeWorld, type World } from './helpers';
@@ -13,6 +14,16 @@ afterAll(() => w.db.end());
 const planetId = (slug: string) => w.ctx.galaxy.planets.find((p) => p.slug === slug)!.id;
 
 describe('travel command', () => {
+  it('every pair of playable planets has a route', () => {
+    const open = w.ctx.galaxy.planets.filter((p) => p.playable);
+    expect(open.length).toBeGreaterThanOrEqual(13);
+    for (const a of open)
+      for (const b of open) {
+        if (a.id !== b.id)
+          expect(planTravel(w.ctx.galaxy, a.id, b.id), `${a.slug}->${b.slug}`).not.toBeNull();
+      }
+  });
+
   it('charges the fee via the ledger, schedules a job, and arrives on time', async () => {
     const p = await w.newPlayer();
     const actor = { accountId: p.accountId, characterId: p.characterId };
@@ -48,9 +59,9 @@ describe('travel command', () => {
     const p = await w.newPlayer();
     const actor = { accountId: p.accountId, characterId: p.characterId };
     await expect(
-      w.cmd(actor, 'travel.start', { planetId: planetId('coruscant') }),
+      w.cmd(actor, 'travel.start', { planetId: planetId('hoth') }),
     ).rejects.toMatchObject({ code: 'closed_world' });
-    await expect(w.newPlayer('Closed World', 'coruscant')).rejects.toMatchObject({
+    await expect(w.newPlayer('Closed World', 'hoth')).rejects.toMatchObject({
       code: 'bad_planet',
     });
   });

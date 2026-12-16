@@ -99,7 +99,23 @@ describe('lore integrity of content/galaxy.json', () => {
   it('only playable planets have locations, and every playable planet has a spaceport', async () => {
     const g = await load();
     const playable = g.planets.filter((p) => p.playable);
-    expect(playable.map((p) => p.slug).sort()).toEqual(['corellia', 'nar-shaddaa', 'tatooine']);
+    expect(playable.map((p) => p.slug).sort()).toEqual(
+      [
+        'alderaan',
+        'coruscant',
+        'corellia',
+        'geonosis',
+        'kashyyyk',
+        'kessel',
+        'kuat',
+        'mon-cala',
+        'nal-hutta',
+        'nar-shaddaa',
+        'ord-mantell',
+        'tatooine',
+        'yavin-4',
+      ].sort(),
+    );
     for (const p of g.planets)
       expect(Boolean(p.locations?.length), p.slug).toBe(Boolean(p.playable));
     for (const p of playable) expect(p.locations!.some((l) => l.kind === 'spaceport')).toBe(true);
