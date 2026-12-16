@@ -1,17 +1,13 @@
-import {
-  fuelCost,
-  planTravel,
-  STARTING_CREDITS,
-  tripSeconds,
-  worstSecurity,
-  type Destination,
-} from '@swmmo/shared';
+import { fuelCost, planTravel, STARTING_CREDITS, tripSeconds, worstSecurity } from '@swmmo/shared';
 import { accessibleLocation } from './access';
-import { createAsset, destroyAsset, getAsset, moveAsset, typeInfo, type Where } from './assets';
+import { createAsset, destroyAsset, getAsset, moveAsset, typeInfo } from './assets';
 import { arrivalHooks } from './hooks';
 import { createShip, grantStarterKit } from './ships';
+import { m1cCommands, m1cJobHandlers } from './commands-m1c';
+import { piracyHook } from './encounters';
+import { interruptSalvage } from './wrecks';
+import { done, lockCharacter, lockIdle, lockShip, resolveDestination } from './cmdutil';
 import { MAX_CHARACTERS_PER_ACCOUNT } from './auth';
-import type { ShipStats } from '@swmmo/shared';
 import type { Tx } from './db';
 import { getCharacterView } from './characters';
 import { enqueueJob, type JobHandler } from './jobs';
@@ -19,7 +15,11 @@ import { charAccount, postLedger, SYS_FEES, SYS_MINT, verifyLedger } from './led
 import type { GameEvent } from './events';
 import { CommandError, type CommandRegistry, type GameContext } from './pipeline';
 
+// Risk hook: ambushes on arrival (registered once; tests may add their own hooks alongside).
+if (!arrivalHooks.includes(piracyHook)) arrivalHooks.push(piracyHook);
+
 export const commands: CommandRegistry = {
+  ...m1cCommands,
   async 'character.create'(tx, input, actor, ctx) {
     const owned = await tx.query<{ n: number }>(
       'SELECT count(*)::int n FROM characters WHERE account_id=$1',
@@ -70,6 +70,7 @@ export const commands: CommandRegistry = {
     const plan = planTravel(ctx.galaxy, c.planet_id, input.planetId);
     if (!plan) throw new CommandError('no_route', 'no route to that planet');
     if (c.active_ship_id === null) throw new CommandError('no_ship', 'you have no ship', 409);
+    const salvageEvents = await interruptSalvage(tx, ctx, actor.characterId!, ctx.now());
     const ship = await lockShip(tx, c.active_ship_id);
     if (ship.location_type !== 'dock' || Number(ship.location_id) !== c.planet_id)
       throw new CommandError('ship_elsewhere', 'your ship is not here', 409);
@@ -133,6 +134,7 @@ export const commands: CommandRegistry = {
           characterId: actor.characterId!,
           event: { type: 'travel.started', character: character! },
         },
+        ...salvageEvents,
       ],
     };
   },
@@ -307,79 +309,6 @@ export const commands: CommandRegistry = {
   },
 };
 
-interface LockedCharacter {
-  status: string;
-  planet_id: number | null;
-  active_ship_id: number | null;
-}
-
-async function lockCharacter(
-  tx: Tx,
-  actor: { characterId: number | null },
-): Promise<LockedCharacter> {
-  if (actor.characterId === null)
-    throw new CommandError('no_character', 'create a character first', 409);
-  // Locking the row serialises concurrent travel/credit/asset changes for this player.
-  const r = await tx.query<LockedCharacter>(
-    'SELECT status, planet_id, active_ship_id FROM characters WHERE id=$1 FOR UPDATE',
-    [actor.characterId],
-  );
-  return r.rows[0]!;
-}
-
-async function lockIdle(tx: Tx, actor: { characterId: number | null }): Promise<LockedCharacter> {
-  const c = await lockCharacter(tx, actor);
-  if (c.status !== 'idle' || c.planet_id === null)
-    throw new CommandError('busy', 'you cannot do that while travelling', 409);
-  return c;
-}
-
-interface LockedShip {
-  id: number;
-  location_type: string;
-  location_id: number;
-  status: 'ready' | 'traveling' | 'disabled';
-  fuel: string;
-  stats: ShipStats;
-}
-
-async function lockShip(tx: Tx, shipId: number): Promise<LockedShip> {
-  const r = await tx.query<LockedShip>(
-    `SELECT a.id, a.location_type, a.location_id, a.stats, s.status, s.fuel
-       FROM assets a JOIN ships s ON s.asset_id = a.id WHERE a.id=$1 FOR UPDATE OF a, s`,
-    [shipId],
-  );
-  if (!r.rows[0]) throw new CommandError('no_ship', 'no such ship', 404);
-  return r.rows[0];
-}
-
-async function resolveDestination(
-  tx: Tx,
-  characterId: number,
-  planetId: number,
-  dest: Destination | undefined,
-): Promise<Where> {
-  const d = dest ?? { locType: 'inventory' as const };
-  const base = { ownerType: 'character' as const, ownerId: characterId };
-  if (d.locType === 'inventory') return { ...base, locType: 'inventory', locId: characterId };
-  if (d.locType === 'warehouse') return { ...base, locType: 'warehouse', locId: planetId };
-  if (!d.locId) throw new CommandError('bad_destination', 'say which one');
-  if (!(await accessibleLocation(tx, characterId, planetId, d.locType, d.locId)))
-    throw new CommandError('unreachable', 'you cannot reach that from here', 409);
-  return { ...base, locType: d.locType, locId: d.locId };
-}
-
-async function done(tx: Tx, actor: { characterId: number | null }, extra: Record<string, unknown>) {
-  const character = await getCharacterView(tx, actor.characterId!);
-  return {
-    result: { character, ...extra },
-    events: [
-      { characterId: actor.characterId!, event: { type: 'inventory.changed' as const } },
-      { characterId: actor.characterId!, event: { type: 'hello' as const, character } },
-    ],
-  };
-}
-
 const DAY_MS = 24 * 3600 * 1000;
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -392,6 +321,7 @@ export async function scheduleReconcile(tx: Tx, at: Date): Promise<void> {
 }
 
 export const jobHandlers: Record<string, JobHandler<GameContext>> = {
+  ...m1cJobHandlers,
   /** Recomputes balances from the ledger and alerts on drift (2A.20). Reschedules itself daily. */
   async 'ledger.reconcile'(tx, job) {
     const report = await verifyLedger(tx);

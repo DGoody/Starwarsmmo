@@ -305,10 +305,11 @@ describe('ships', () => {
   it('cargo travels with the ship and arrives with it; arrival hooks fire', async () => {
     const { arrivalHooks } = await import('../src/hooks');
     const seen: string[] = [];
-    arrivalHooks.push(async (_tx, info) => {
+    const hook = async (_tx: unknown, info: { worstSecurity: string; toPlanetId: number }) => {
       seen.push(`${info.worstSecurity}:${info.toPlanetId}`);
       return [];
-    });
+    };
+    arrivalHooks.push(hook as never);
     try {
       const p = await w.newPlayer();
       await w.cmd(act(p), 'vendor.buy', { itemId: 'ration_pack', quantity: 10 });
@@ -344,7 +345,7 @@ describe('ships', () => {
       expect(seen).toHaveLength(1);
       expect((await verifyLedger(w.db)).ok).toBe(true);
     } finally {
-      arrivalHooks.length = 0;
+      arrivalHooks.splice(arrivalHooks.indexOf(hook as never), 1);
     }
   });
 

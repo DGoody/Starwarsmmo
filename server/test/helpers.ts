@@ -28,7 +28,7 @@ export async function makeWorld(timeScale = 1): Promise<World> {
   // Test-only reset. The ledger's truncate guard is disabled just for the duration.
   await db.query('ALTER TABLE ledger DISABLE TRIGGER ledger_no_truncate');
   await db.query(
-    'TRUNCATE accounts, sessions, characters, assets, ships, jobs, command_log, ledger RESTART IDENTITY CASCADE',
+    'TRUNCATE accounts, sessions, characters, assets, ships, jobs, command_log, event_log, ledger RESTART IDENTITY CASCADE',
   );
   await db.query('ALTER TABLE ledger ENABLE TRIGGER ledger_no_truncate');
 
@@ -42,7 +42,14 @@ export async function makeWorld(timeScale = 1): Promise<World> {
   const clock = { t: Date.parse('2026-01-01T00:00:00Z') };
   const ctx: GameContext = {
     db,
-    config: { databaseUrl: '', port: 0, timeScale, sessionTtlDays: 1, maintenance: false },
+    config: {
+      databaseUrl: '',
+      port: 0,
+      timeScale,
+      sessionTtlDays: 1,
+      maintenance: false,
+      riskScale: 0,
+    },
     galaxy: await loadGalaxy(db),
     defs: await loadDefs(db),
     bus: hub,

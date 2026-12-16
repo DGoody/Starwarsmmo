@@ -1,0 +1,13 @@
+{
+  "contracts": [
+    {
+      "id": "procurement",
+      "name": "Procurement Order",
+      "kind": "deliver_item",
+      "depositRatio": 0.1,
+      "offerHours": 48,
+      "deliverHours": 24,
+      "minReward": 50
+    }
+  ]
+}

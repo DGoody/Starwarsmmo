@@ -51,6 +51,10 @@ export interface Catalog {
 
 let token: string | null = localStorage.getItem('token');
 export const getToken = () => token;
+// Notifications are replayed from the last sequence number seen, per character.
+const seqKey = () => `lastSeq:${characterId ?? 0}`;
+export const getLastSeq = () => Number(localStorage.getItem(seqKey())) || 0;
+export const setLastSeq = (n: number) => localStorage.setItem(seqKey(), String(n));
 let characterId: number | null = Number(localStorage.getItem('character')) || null;
 export const getCharacterId = () => characterId;
 export function setCharacterId(id: number | null) {
@@ -97,6 +101,17 @@ export const api = {
       serverTime: string;
       timeScale: number;
     }>('/api/me'),
+  wrecks: () =>
+    req<
+      {
+        id: number;
+        kind: string;
+        label: string;
+        items: number;
+        yours: boolean;
+        priorityUntil: string | null;
+      }[]
+    >('/api/wrecks'),
   inventory: () => req<InventoryView>('/api/inventory'),
   catalog: () => req<Catalog>('/api/catalog'),
   command: <T extends CommandType, R = CharacterView>(type: T, payload: CommandPayload<T>) =>
@@ -110,7 +125,7 @@ export function connectEvents(onEvent: (e: ServerEvent) => void): () => void {
   const open = () => {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     ws = new WebSocket(
-      `${proto}://${location.host}/ws?token=${encodeURIComponent(token ?? '')}&character=${characterId ?? ''}`,
+      `${proto}://${location.host}/ws?token=${encodeURIComponent(token ?? '')}&character=${characterId ?? ''}&since=${getLastSeq()}`,
     );
     ws.onmessage = (m) => onEvent(JSON.parse(m.data));
     ws.onclose = (ev) => {

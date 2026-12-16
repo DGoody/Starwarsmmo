@@ -10,6 +10,10 @@ import { authenticate, createSession, hashIp, hashPassword, verifyPassword } fro
 import { getCharacterView, listCharacterViews } from './characters';
 import { RateLimiter } from './ratelimit';
 import { inventoryView } from './ships';
+import { listNotifications, listPublicEvents } from './notify';
+import { allStandings } from './reputation';
+import { wrecksAt } from './wrecks';
+import { withTx } from './db';
 import { commands } from './commands';
 import { CommandError, runCommand, type GameContext } from './pipeline';
 import type { Hub } from './events';
@@ -181,6 +185,55 @@ export function buildApp(ctx: GameContext, hub: Hub, opts: AppOptions = {}): Fas
     return inventoryView(db, ctx.defs, a.characterId);
   });
 
+  const needCharacter = async (headers: Parameters<typeof requireAuth>[0]) => {
+    const a = await requireAuth(headers);
+    if (!a.characterId) throw new CommandError('no_character', 'create a character first', 409);
+    return a.characterId;
+  };
+
+  app.get<{ Querystring: { since?: string } }>('/api/notifications', async (req) =>
+    listNotifications(db, await needCharacter(req.headers), Number(req.query.since ?? 0) || 0),
+  );
+
+  app.get('/api/mail', async (req) => {
+    const id = await needCharacter(req.headers);
+    const r = await db.query(
+      `SELECT m.id, c.name AS "from", m.subject, m.body, m.sent_at AS "sentAt", m.read_at IS NOT NULL AS read
+         FROM mail m JOIN characters c ON c.id = m.from_character_id
+        WHERE m.to_character_id=$1 ORDER BY m.id DESC LIMIT 100`,
+      [id],
+    );
+    return r.rows;
+  });
+
+  // Wrecks you know about at your current planet (found by scanning, shared, or your own losses).
+  app.get('/api/wrecks', async (req) => {
+    const id = await needCharacter(req.headers);
+    const c = await db.query<{ planet_id: number | null }>(
+      'SELECT planet_id FROM characters WHERE id=$1',
+      [id],
+    );
+    const planetId = c.rows[0]?.planet_id;
+    if (!planetId) return [];
+    return withTx(db, (tx) => wrecksAt(tx, id, planetId, ctx.now()));
+  });
+
+  app.get('/api/contracts', async (req) => {
+    const id = await needCharacter(req.headers);
+    const r = await db.query(
+      `SELECT id, template_id AS "templateId", issuer_id AS "issuerId", assignee_id AS "assigneeId", status,
+              terms, reward, deposit, expires_at AS "expiresAt", deadline_at AS "deadlineAt"
+         FROM contracts
+        WHERE (status='open' AND expires_at > $2) OR issuer_id=$1 OR assignee_id=$1
+        ORDER BY id DESC LIMIT 100`,
+      [id, ctx.now()],
+    );
+    return r.rows;
+  });
+
+  app.get('/api/reputation', async (req) => allStandings(db, await needCharacter(req.headers)));
+  app.get('/api/events/public', async () => listPublicEvents(db, ctx.now()));
+
   app.post<{ Body: { type: CommandType; payload: unknown } }>('/api/command', async (req) => {
     if (ctx.config.maintenance)
       throw new CommandError('maintenance', 'the galaxy is undergoing maintenance', 503);
@@ -205,8 +258,34 @@ export function buildApp(ctx: GameContext, hub: Hub, opts: AppOptions = {}): Fas
       };
       send(JSON.stringify(hello));
       // Clients reconnect after creating a character, so a character-less socket has nothing to stream.
-      const unsub = a.characterId ? hub.subscribe(a.characterId, send) : () => undefined;
-      socket.on('close', unsub);
+      let unsub = () => undefined as void;
+      if (a.characterId) {
+        // Subscribe first (buffering) so nothing slips between the replay query and live delivery.
+        const since = Number(q.get('since') ?? 0) || 0;
+        const buffer: string[] = [];
+        let replaying = true;
+        unsub = hub.subscribe(a.characterId, (m) => (replaying ? buffer.push(m) : send(m)));
+        let last = since;
+        if (q.get('since') !== null)
+          for (const n of await listNotifications(db, a.characterId, since)) {
+            send(
+              JSON.stringify({
+                type: 'notification',
+                seq: n.seq,
+                kind: n.kind,
+                data: n.data,
+              } satisfies ServerEvent),
+            );
+            last = n.seq;
+          }
+        replaying = false;
+        for (const m of buffer) {
+          const e = JSON.parse(m) as ServerEvent;
+          if (e.type === 'notification' && e.seq <= last) continue;
+          send(m);
+        }
+      }
+      socket.on('close', () => unsub());
     });
   });
 

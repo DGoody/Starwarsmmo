@@ -32,6 +32,43 @@ export const commandSchemas = {
     quantity: z.number().int().positive().max(10_000).default(1),
     to: destinationSchema.optional(),
   }),
+  'ship.repair': z.object({}),
+  'ship.insure': z.object({}),
+  'contract.create': z.object({
+    templateId: z.string().min(1),
+    itemType: z.string().min(1),
+    quantity: z.number().int().positive().max(10_000),
+    toPlanet: z.string().min(1),
+    reward: z.number().int().positive(),
+  }),
+  'contract.accept': z.object({ contractId: z.number().int().positive() }),
+  'contract.deliver': z.object({ contractId: z.number().int().positive() }),
+  'contract.cancel': z.object({ contractId: z.number().int().positive() }),
+  'scan.wrecks': z.object({}),
+  'salvage.start': z.object({ wreckId: z.number().int().positive() }),
+  'salvage.cancel': z.object({}),
+  'wreck.loot': z.object({ wreckId: z.number().int().positive() }),
+  'knowledge.share': z.object({
+    kind: z.string().min(1),
+    key: z.string().min(1),
+    toCharacterId: z.number().int().positive(),
+  }),
+  'mail.send': z.object({
+    to: z.string().trim().min(3).max(24),
+    subject: z.string().trim().min(1).max(80),
+    body: z.string().trim().min(1).max(2000),
+  }),
+  'mail.read': z.object({ mailId: z.number().int().positive() }),
+  'chat.say': z.object({ text: z.string().trim().min(1).max(300) }),
+  'social.set': z.object({
+    characterId: z.number().int().positive(),
+    kind: z.enum(['contact', 'block']),
+    on: z.boolean(),
+  }),
+  'report.create': z.object({
+    characterId: z.number().int().positive(),
+    reason: z.string().trim().min(3).max(500),
+  }),
   'vendor.sell': z.object({
     assetId: z.number().int().positive(),
     quantity: z.number().int().positive().default(1),
@@ -64,7 +101,8 @@ export interface CharacterView {
   credits: number;
   planetId: number | null;
   locationId: number | null;
-  status: 'idle' | 'traveling';
+  status: 'idle' | 'traveling' | 'downed';
+  injuredUntil: string | null;
   /** The ship used for travel (null only if the character has none). */
   ship: ShipView | null;
   travel: null | {
@@ -81,4 +119,7 @@ export type ServerEvent =
   | { type: 'hello'; character: CharacterView | null }
   | { type: 'travel.started'; character: CharacterView }
   | { type: 'travel.arrived'; character: CharacterView; planetName: string }
-  | { type: 'inventory.changed' };
+  | { type: 'inventory.changed' }
+  /** A persisted notification (replayable by seq). */
+  | { type: 'notification'; seq: number; kind: string; data: Record<string, unknown> }
+  | { type: 'chat'; planetId: number; from: string; text: string };

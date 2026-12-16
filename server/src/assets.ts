@@ -16,7 +16,8 @@ export type LocType =
   | 'container' // inside a container item (id = container asset id)
   | 'dock' // a ship parked at a planet (id = planet id)
   | 'warehouse' // stored at a planet (id = planet id)
-  | 'transit'; // a ship in hyperspace (id = travel job id)
+  | 'transit' // a ship in hyperspace (id = travel job id)
+  | 'wreck'; // inside a wreck/debris/hulk/body container (id = wreck id)
 
 export interface Where {
   ownerType: OwnerType;
@@ -156,6 +157,8 @@ async function checkPlacement(
       throw new AssetError('over_capacity', 'there is not enough room there');
   };
   switch (to.locType) {
+    case 'wreck':
+      return; // wrecks hold anything, ships included
     case 'dock':
     case 'transit':
       if (!t.isShip) throw new AssetError('bad_location', 'only ships can be docked');

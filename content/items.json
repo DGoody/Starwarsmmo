@@ -61,7 +61,6 @@
       "basePrice": 160,
       "vendors": ["kessel", "nal-hutta", "nar-shaddaa"]
     },
-
     {
       "id": "blaster_pistol",
       "name": "Holdout Blaster",
@@ -90,7 +89,11 @@
       "basePrice": 400,
       "vendors": ["corellia", "coruscant", "ord-mantell", "nar-shaddaa", "kuat"],
       "defaultStats": {
-        "resist": { "kinetic": 200, "energy": 120, "heat": 80 },
+        "resist": {
+          "kinetic": 200,
+          "energy": 120,
+          "heat": 80
+        },
         "weight": 4,
         "mobilityPenalty": 50
       }
@@ -104,7 +107,11 @@
       "volume": 10,
       "basePrice": 600,
       "vendors": ["corellia", "kuat", "ord-mantell", "tatooine"],
-      "defaultStats": { "massCap": 100, "volumeCap": 100, "hazardRated": false }
+      "defaultStats": {
+        "massCap": 100,
+        "volumeCap": 100,
+        "hazardRated": false
+      }
     },
     {
       "id": "hazmat_canister",
@@ -115,7 +122,11 @@
       "volume": 8,
       "basePrice": 1400,
       "vendors": ["corellia", "kuat", "ord-mantell"],
-      "defaultStats": { "massCap": 40, "volumeCap": 40, "hazardRated": true }
+      "defaultStats": {
+        "massCap": 40,
+        "volumeCap": 40,
+        "hazardRated": true
+      }
     },
     {
       "id": "salvage_rig",
@@ -126,7 +137,11 @@
       "volume": 10,
       "basePrice": 2200,
       "vendors": ["corellia", "kuat", "ord-mantell", "geonosis", "tatooine"],
-      "defaultStats": { "kind": "salvage", "quality": 300, "wearPerUse": 20 }
+      "defaultStats": {
+        "kind": "salvage",
+        "quality": 300,
+        "wearPerUse": 20
+      }
     },
     {
       "id": "scanner_mk1",
@@ -136,8 +151,12 @@
       "mass": 6,
       "volume": 4,
       "basePrice": 1800,
-      "vendors": ["corellia", "kuat", "ord-mantell", "nar-shaddaa"],
-      "defaultStats": { "kind": "scanner", "quality": 300, "wearPerUse": 10 }
+      "vendors": ["corellia", "kuat", "ord-mantell", "nar-shaddaa", "tatooine"],
+      "defaultStats": {
+        "kind": "scanner",
+        "quality": 300,
+        "wearPerUse": 10
+      }
     },
     {
       "id": "comm_unit",
@@ -147,7 +166,11 @@
       "mass": 0.2,
       "volume": 0.1,
       "soulbound": true,
-      "defaultStats": { "kind": "comm", "quality": 100, "wearPerUse": 0 }
+      "defaultStats": {
+        "kind": "comm",
+        "quality": 100,
+        "wearPerUse": 0
+      }
     },
     {
       "id": "shield_gen_mk1",
@@ -158,7 +181,12 @@
       "volume": 12,
       "basePrice": 3500,
       "vendors": ["kuat", "corellia"],
-      "defaultStats": { "slot": "shield", "quality": 300, "powerDraw": 30, "mass": 20 }
+      "defaultStats": {
+        "slot": "shield",
+        "quality": 300,
+        "powerDraw": 30,
+        "mass": 20
+      }
     }
   ]
 }

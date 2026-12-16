@@ -14,6 +14,7 @@
     onCharacter: (c: CharacterView) => void;
   } = $props();
 
+  let wrecks = $state<Awaited<ReturnType<typeof api.wrecks>>>([]);
   let inv = $state<InventoryView | null>(null);
   let catalog = $state<Catalog | null>(null);
   let error = $state('');
@@ -25,7 +26,11 @@
 
   async function reload() {
     try {
-      [inv, catalog] = await Promise.all([api.inventory(), catalog ? catalog : api.catalog()]);
+      [inv, catalog, wrecks] = await Promise.all([
+        api.inventory(),
+        catalog ? catalog : api.catalog(),
+        api.wrecks(),
+      ]);
     } catch {
       /* the next event will retry */
     }
@@ -84,6 +89,14 @@
         {ship.hazardRated ? 'hazard-rated' : 'no hazmat rating'}
         {#if ship.status !== 'ready'}· {ship.status}{/if}
       </p>
+      {#if here && ship.planetId === character.planetId}
+        <button disabled={busy} onclick={() => run(() => api.command('ship.repair', {}))}>
+          Repair
+        </button>
+        <button disabled={busy} onclick={() => run(() => api.command('ship.insure', {}))}>
+          Insure hull
+        </button>
+      {/if}
       {#if here && ship.planetId === character.planetId && refuelCost > 0}
         <button disabled={busy} onclick={() => run(() => api.command('ship.refuel', {}))}>
           Refuel · {refuelCost} cr
@@ -165,6 +178,38 @@
           </button>
         </div>
       {/each}
+    </section>
+  {/if}
+
+  {#if here}
+    <section class="panel">
+      <h2>Wrecks &amp; salvage</h2>
+      <button disabled={busy} onclick={() => run(() => api.command('scan.wrecks', {}))}>
+        Scan system
+      </button>
+      {#each wrecks as w (w.id)}
+        <div class="row">
+          <span>
+            {w.label}
+            <span class="dim">({w.kind}, {w.items} items){w.yours ? ' · yours' : ''}</span>
+          </span>
+          {#if w.kind === 'hulk' || w.kind === 'body'}
+            <button
+              disabled={busy}
+              onclick={() => run(() => api.command('wreck.loot', { wreckId: w.id }))}
+            >
+              Loot
+            </button>
+          {:else}
+            <button
+              disabled={busy}
+              onclick={() => run(() => api.command('salvage.start', { wreckId: w.id }))}
+            >
+              Salvage
+            </button>
+          {/if}
+        </div>
+      {:else}<div class="dim">Nothing known here.</div>{/each}
     </section>
   {/if}
 

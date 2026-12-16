@@ -1,5 +1,51 @@
 {
   "balance": [
-    { "id": "economy", "refuelPricePerUnit": 2, "vendorSellRatio": 0.5, "carryMassCap": 300 }
+    {
+      "id": "economy",
+      "refuelPricePerUnit": 2,
+      "vendorSellRatio": 0.5,
+      "carryMassCap": 300,
+      "repairPricePerPoint": 2,
+      "piracyChance": {
+        "safe": 0,
+        "regulated": 0,
+        "contested": 0.15,
+        "lawless": 0.35
+      },
+      "pirateStats": {
+        "contested": {
+          "attack": 90,
+          "defense": 80,
+          "evasion": 70,
+          "hull": 350
+        },
+        "lawless": {
+          "attack": 140,
+          "defense": 110,
+          "evasion": 90,
+          "hull": 500
+        }
+      },
+      "wreckDecayHours": [24, 72],
+      "salvagePriorityMinutes": 15,
+      "lootWindowMinutes": 5,
+      "salvageSeconds": 120,
+      "respawnSeconds": 600,
+      "medicalFee": 250,
+      "injurySeconds": 1800,
+      "insurancePremiumRatio": 0.1,
+      "insurancePayoutRatio": 0.6,
+      "insuranceWaitHours": 1,
+      "insurancePayoutCooldownHours": 24,
+      "shipDestroyChance": 0.5,
+      "bodyDropFraction": 0.25,
+      "wantedMinutes": 60,
+      "publicLogDelaySeconds": 600,
+      "scrapYield": {
+        "light": 20,
+        "medium": 40,
+        "heavy": 80
+      }
+    }
   ]
 }

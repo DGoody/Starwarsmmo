@@ -36,20 +36,64 @@ const shipSchema = z.object({
   soldAt: z.array(slug).default([]),
   stats: statSchemas.ship,
 });
+const pair = z.tuple([z.number(), z.number()]);
+const security = z.object({
+  safe: z.number(),
+  regulated: z.number(),
+  contested: z.number(),
+  lawless: z.number(),
+});
+const combatant = z.object({
+  attack: z.number(),
+  defense: z.number(),
+  evasion: z.number(),
+  hull: z.number(),
+});
 const balanceSchema = z.object({
   id,
   refuelPricePerUnit: z.number().int().min(1),
   vendorSellRatio: z.number().min(0).max(1),
   carryMassCap: z.number().min(1),
+  repairPricePerPoint: z.number().int().min(1).default(2),
+  /** chance of a pirate ambush on arrival, by the worst security rating on the route */
+  piracyChance: security.default({ safe: 0, regulated: 0, contested: 0.15, lawless: 0.35 }),
+  pirateStats: z.object({ contested: combatant, lawless: combatant }),
+  wreckDecayHours: pair.default([24, 72]),
+  salvagePriorityMinutes: z.number().default(15),
+  lootWindowMinutes: z.number().default(5),
+  salvageSeconds: z.number().default(120),
+  respawnSeconds: z.number().default(600),
+  medicalFee: z.number().int().default(250),
+  injurySeconds: z.number().default(1800),
+  insurancePremiumRatio: z.number().default(0.1),
+  insurancePayoutRatio: z.number().default(0.6),
+  insuranceWaitHours: z.number().default(1),
+  insurancePayoutCooldownHours: z.number().default(24),
+  shipDestroyChance: z.number().min(0).max(1).default(0.5),
+  bodyDropFraction: z.number().min(0).max(1).default(0.25),
+  wantedMinutes: z.number().default(60),
+  publicLogDelaySeconds: z.number().default(600),
+  scrapYield: z.object({ light: z.number(), medium: z.number(), heavy: z.number() }),
+});
+const contractSchema = z.object({
+  id,
+  name: z.string().min(1),
+  kind: z.enum(['deliver_item']),
+  depositRatio: z.number().min(0).max(1),
+  offerHours: z.number().positive(),
+  deliverHours: z.number().positive(),
+  minReward: z.number().int().min(1),
 });
 
 export type ItemDef = z.infer<typeof itemSchema>;
 export type ShipDef = z.infer<typeof shipSchema>;
 export type BalanceDef = z.infer<typeof balanceSchema>;
+export type ContractDef = z.infer<typeof contractSchema>;
 
 export interface Defs {
   items: Map<string, ItemDef & { version: number }>;
   ships: Map<string, ShipDef & { version: number }>;
+  contracts: Map<string, ContractDef & { version: number }>;
   balance: BalanceDef;
 }
 
@@ -57,6 +101,7 @@ export interface RawDefs {
   items: ItemDef[];
   ships: ShipDef[];
   balance: BalanceDef[];
+  contracts: ContractDef[];
 }
 
 export async function readDefs(dir = CONTENT_DIR): Promise<RawDefs> {
@@ -66,9 +111,11 @@ export async function readDefs(dir = CONTENT_DIR): Promise<RawDefs> {
     ships: z.object({ ships: z.array(shipSchema) }).parse(await read('ships.json')).ships,
     balance: z.object({ balance: z.array(balanceSchema) }).parse(await read('balance.json'))
       .balance,
+    contracts: z.object({ contracts: z.array(contractSchema) }).parse(await read('contracts.json'))
+      .contracts,
   };
   const seen = new Set<string>();
-  for (const d of [...raw.items, ...raw.ships]) {
+  for (const d of [...raw.items, ...raw.ships, ...raw.contracts]) {
     if (seen.has(d.id)) throw new Error(`duplicate definition id ${d.id}`);
     seen.add(d.id);
   }
@@ -89,9 +136,11 @@ export async function loadDefs(db: Db, dir = CONTENT_DIR): Promise<Defs> {
   const iv = await syncDefs(db, 'item', raw.items);
   const sv = await syncDefs(db, 'ship', raw.ships);
   await syncDefs(db, 'balance', raw.balance);
+  const cv = await syncDefs(db, 'contract', raw.contracts);
   return {
     items: new Map(raw.items.map((d) => [d.id, { ...d, version: iv.get(d.id)! }])),
     ships: new Map(raw.ships.map((d) => [d.id, { ...d, version: sv.get(d.id)! }])),
+    contracts: new Map(raw.contracts.map((d) => [d.id, { ...d, version: cv.get(d.id)! }])),
     balance: raw.balance.find((b) => b.id === 'economy')!,
   };
 }

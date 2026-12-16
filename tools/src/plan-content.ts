@@ -7,6 +7,7 @@ const changes = [
   ...(await planDefs(db, 'item', raw.items)),
   ...(await planDefs(db, 'ship', raw.ships)),
   ...(await planDefs(db, 'balance', raw.balance)),
+  ...(await planDefs(db, 'contract', raw.contracts)),
 ];
 const interesting = changes.filter((c) => c.action !== 'unchanged');
 if (interesting.length === 0) console.log('no definition changes');

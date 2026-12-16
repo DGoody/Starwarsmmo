@@ -1,7 +1,16 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import type { CharacterView, GalaxyData } from '@swmmo/shared';
-  import { api, connectEvents, getCharacterId, getToken, setCharacterId, setToken } from './api';
+  import {
+    api,
+    getLastSeq,
+    setLastSeq,
+    connectEvents,
+    getCharacterId,
+    getToken,
+    setCharacterId,
+    setToken,
+  } from './api';
   import Login from './Login.svelte';
   import CreateCharacter from './CreateCharacter.svelte';
   import GalaxyMap from './GalaxyMap.svelte';
@@ -34,6 +43,13 @@
       stop?.();
       stop = connectEvents((e) => {
         if (e.type === 'inventory.changed') refreshKey++;
+        else if (e.type === 'notification') {
+          if (e.seq > getLastSeq()) {
+            setLastSeq(e.seq);
+            note(String(e.data.text ?? e.kind));
+            refreshKey++;
+          }
+        } else if (e.type === 'chat') note(`${e.from}: ${e.text}`);
         else if (e.type === 'hello') character = e.character;
         else if (e.type === 'travel.started') ((character = e.character), note('Departed.'));
         else if (e.type === 'travel.arrived')

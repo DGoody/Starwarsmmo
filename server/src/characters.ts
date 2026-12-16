@@ -7,7 +7,8 @@ interface Row {
   credits: number;
   planet_id: number | null;
   location_id: number | null;
-  status: 'idle' | 'traveling';
+  status: 'idle' | 'traveling' | 'downed';
+  injured_until: Date | null;
   travel_from_planet: number | null;
   travel_to_planet: number | null;
   travel_started_at: Date | null;
@@ -76,6 +77,7 @@ function toView(r: Row, ship: ShipView | null): CharacterView {
     planetId: r.planet_id,
     locationId: r.location_id,
     status: r.status,
+    injuredUntil: r.injured_until?.toISOString() ?? null,
     ship,
     travel:
       r.status === 'traveling'
