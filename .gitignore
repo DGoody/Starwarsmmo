@@ -3,3 +3,5 @@ dist
 .env
 *.log
 .svelte-kit
+tools/lore/raw/
+__pycache__/

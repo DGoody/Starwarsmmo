@@ -10,7 +10,8 @@ export const commands: CommandRegistry = {
       throw new CommandError('has_character', 'you already have a character', 409);
     const planet = ctx.galaxy.planets.find((p) => p.slug === input.startPlanet);
     const port = planet?.locations.find((l) => l.kind === 'spaceport');
-    if (!planet || !port) throw new CommandError('bad_planet', 'unknown start planet');
+    if (!planet || !planet.playable || !port)
+      throw new CommandError('bad_planet', 'unknown or unavailable start planet');
     let id: number;
     try {
       const r = await tx.query<{ id: number }>(
@@ -46,6 +47,9 @@ export const commands: CommandRegistry = {
     const c = r.rows[0]!;
     if (c.status !== 'idle' || c.planet_id === null)
       throw new CommandError('busy', 'you are already travelling', 409);
+    const dest = ctx.galaxy.planets.find((p) => p.id === input.planetId);
+    if (dest && !dest.playable)
+      throw new CommandError('closed_world', `${dest.name} is not open to travel yet`);
     const plan = planTravel(ctx.galaxy, c.planet_id, input.planetId);
     if (!plan) throw new CommandError('no_route', 'no route to that planet');
 

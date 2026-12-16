@@ -31,7 +31,8 @@ Production-ish: `npm run build && npm start` serves the built client from the se
 - `shared/` types, command payload schemas (zod), seeded RNG, pathfinding/travel formulas
 - `server/` Fastify + `pg`; `migrations/*.sql`; command pipeline, ledger, jobs scheduler, WebSocket hub
 - `client/` Svelte 5 + Vite; SVG galaxy map
-- `content/` `galaxy.json` (systems, hyperlanes, planets, locations) — validated and upserted by the loader
+- `content/` `galaxy.json` — **generated** lore-accurate galaxy (46 systems, 67 planets/moons, 45 hyperlanes), validated and upserted by the loader
+- `tools/lore/` Python pipeline that builds `galaxy.json` from wiki facts (see its README for what is canon vs. ours)
 - `tools/` admin scripts
 
 ## Architecture notes
@@ -47,6 +48,7 @@ Production-ish: `npm run build && npm start` serves the built client from the se
 - **Auth**: username/password (scrypt) + opaque session tokens stored hashed in `sessions`; REST uses `Authorization: Bearer`, WebSocket uses `?token=`. One character per account for now.
 - **Double-entry ledger** rather than single-sided rows, so "credits conserved" is a checkable invariant. Mint (`sys:mint`) funds starting credits (5,000); travel fees go to `sys:fees` (a sink).
 - **Travel**: Dijkstra over hyperlanes; fee = ceil(base seconds / 6); `TIME_SCALE` divides duration for dev/sim. Arrival lands you at the planet's spaceport. No cancel/interrupt yet.
-- **Galaxy is 12 systems / 3 playable planets** for the slice (not 200); content format already supports growth. Content is JSON only (no YAML).
-- Content loader only upserts; it does not delete removed content (safe by default).
+- **Galaxy is 46 real systems / 67 planets and moons**, placed by their Standard Galactic Grid cell, grouped by real sector and region, with moons attached to their planets (Nar Shaddaa orbits Nal Hutta in the Y'Toub system, etc.). Only three planets are `playable` (Corellia, Nar Shaddaa, Tatooine); the rest are visible but "not yet open". Flip `PLAYABLE` in `tools/lore/curated.py` and add locations to open more. Content is JSON only (no YAML).
+- **Hyperlanes**: 16 legs come from documented routes; 29 are `inferred` placeholders (dashed on the map) because the game contains only a subset of the galaxy.
+- Content loader upserts and prunes removed content, but refuses (with an explanation) if players still reference it.
 - Not done (out of M1): rate limiting, password reset, character deletion, CI config.

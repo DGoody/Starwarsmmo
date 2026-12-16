@@ -4,12 +4,15 @@ import type { Db, Tx } from './db';
 type Q = Db | Tx;
 
 export async function loadGalaxy(db: Q): Promise<GalaxyData> {
-  const systems = await db.query(`SELECT id, slug, name, x, y, sector FROM systems ORDER BY id`);
+  const systems = await db.query(
+    `SELECT id, slug, name, x, y, region, sector, grid FROM systems ORDER BY id`,
+  );
   const lanes = await db.query(
-    `SELECT system_a AS a, system_b AS b, travel_seconds AS seconds FROM hyperlanes ORDER BY id`,
+    `SELECT system_a AS a, system_b AS b, travel_seconds AS seconds, route, inferred FROM hyperlanes ORDER BY id`,
   );
   const planets = await db.query(
-    `SELECT id, slug, system_id AS "systemId", name, kind, description FROM planets ORDER BY id`,
+    `SELECT id, slug, system_id AS "systemId", name, kind, description,
+            parent_planet_id AS "parentId", playable FROM planets ORDER BY id`,
   );
   const locations = await db.query(
     `SELECT id, planet_id AS "planetId", slug, kind, name, description FROM locations ORDER BY id`,

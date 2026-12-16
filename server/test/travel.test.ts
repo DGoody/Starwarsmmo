@@ -44,6 +44,17 @@ describe('travel command', () => {
     expect((await verifyLedger(w.db)).ok).toBe(true);
   });
 
+  it('refuses travel to worlds that are not open yet, and bad start planets', async () => {
+    const p = await w.newPlayer();
+    const actor = { accountId: p.accountId, characterId: p.characterId };
+    await expect(
+      w.cmd(actor, 'travel.start', { planetId: planetId('coruscant') }),
+    ).rejects.toMatchObject({ code: 'closed_world' });
+    await expect(w.newPlayer('Closed World', 'coruscant')).rejects.toMatchObject({
+      code: 'bad_planet',
+    });
+  });
+
   it('rejects travel while already travelling, same-planet, unknown planet and bad payloads', async () => {
     const p = await w.newPlayer();
     const actor = { accountId: p.accountId, characterId: p.characterId };

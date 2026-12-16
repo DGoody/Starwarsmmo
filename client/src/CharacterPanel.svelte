@@ -8,6 +8,7 @@
     return () => clearInterval(t);
   });
   const planet = $derived(galaxy.planets.find((p) => p.id === character.planetId));
+  const system = $derived(galaxy.systems.find((s) => s.id === planet?.systemId));
   const dest = $derived(galaxy.planets.find((p) => p.id === character.travel?.toPlanetId));
   const remaining = $derived(
     character.travel
@@ -30,6 +31,9 @@
       <p>ETA <b>{fmt(remaining)}</b></p>
     {:else if planet}
       <h2>{planet.name}</h2>
+      {#if system}<p class="dim">
+          {[system.name + ' system', system.region, system.sector].filter(Boolean).join(' · ')}
+        </p>{/if}
       <p class="dim">{planet.description}</p>
       <ul>
         {#each planet.locations as l (l.id)}

@@ -6,12 +6,16 @@ export interface SystemInfo {
   name: string;
   x: number;
   y: number;
-  sector: string;
+  region: string | null; // e.g. 'Core Worlds', 'Outer Rim'
+  sector: string | null; // e.g. 'Arkanis sector'
+  grid: string | null; // Standard Galactic Grid cell, e.g. 'R-16'
 }
 export interface LaneInfo {
   a: number; // system id
   b: number; // system id
   seconds: number; // base travel time in seconds (before TIME_SCALE)
+  route: string | null; // named hyperspace route this leg belongs to, if canon
+  inferred: boolean; // true when the lane is a placeholder link, not a documented route leg
 }
 export interface LocationInfo {
   id: number;
@@ -27,6 +31,8 @@ export interface PlanetInfo {
   name: string;
   kind: string;
   description: string;
+  parentId: number | null; // set for moons
+  playable: boolean; // has locations and can be travelled to
   locations: LocationInfo[];
 }
 export interface GalaxyData {
@@ -55,7 +61,7 @@ export function planTravel(
   if (fromPlanetId === toPlanetId) return null;
   const from = galaxy.planets.find((p) => p.id === fromPlanetId);
   const to = galaxy.planets.find((p) => p.id === toPlanetId);
-  if (!from || !to) return null;
+  if (!from || !to || !from.playable || !to.playable) return null;
 
   let systemPath: number[];
   let baseSeconds: number;
