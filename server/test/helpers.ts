@@ -41,7 +41,7 @@ export async function makeWorld(timeScale = 1): Promise<World> {
   const clock = { t: Date.parse('2026-01-01T00:00:00Z') };
   const ctx: GameContext = {
     db,
-    config: { databaseUrl: '', port: 0, timeScale, sessionTtlDays: 1 },
+    config: { databaseUrl: '', port: 0, timeScale, sessionTtlDays: 1, maintenance: false },
     galaxy: await loadGalaxy(db),
     bus: hub,
     now: () => new Date(clock.t),

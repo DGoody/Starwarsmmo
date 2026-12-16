@@ -23,6 +23,9 @@ export class CommandError extends Error {
 export interface Actor {
   accountId: number;
   characterId: number | null;
+  /** The account's character ids (an account may own up to 3). */
+  characterIds?: number[];
+  ipHash?: string;
 }
 
 export interface GameContext {
@@ -77,8 +80,14 @@ export async function runCommand<T extends CommandType>(
       const handler = registry[type] as CommandHandler<T>;
       const o = await handler(tx, parsed.data, actor, ctx);
       await tx.query(
-        'INSERT INTO command_log (character_id, account_id, type, payload) VALUES ($1,$2,$3,$4)',
-        [o.characterId ?? actor.characterId, actor.accountId, type, JSON.stringify(parsed.data)],
+        'INSERT INTO command_log (character_id, account_id, type, payload, ip_hash) VALUES ($1,$2,$3,$4,$5)',
+        [
+          o.characterId ?? actor.characterId,
+          actor.accountId,
+          type,
+          JSON.stringify(parsed.data),
+          actor.ipHash ?? null,
+        ],
       );
       return o;
     });

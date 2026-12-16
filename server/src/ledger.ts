@@ -79,7 +79,7 @@ export interface LedgerReport {
 }
 
 /** Global invariants: every asset sums to zero, and cached balances match the ledger. */
-export async function verifyLedger(db: Db): Promise<LedgerReport> {
+export async function verifyLedger(db: Db | Tx): Promise<LedgerReport> {
   const problems: string[] = [];
   const bad = await db.query(
     `SELECT asset, SUM(delta) AS s FROM ledger GROUP BY asset HAVING SUM(delta) <> 0`,

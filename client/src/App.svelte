@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import type { CharacterView, GalaxyData } from '@swmmo/shared';
-  import { api, connectEvents, getToken, setToken } from './api';
+  import { api, connectEvents, getCharacterId, getToken, setCharacterId, setToken } from './api';
   import Login from './Login.svelte';
   import CreateCharacter from './CreateCharacter.svelte';
   import GalaxyMap from './GalaxyMap.svelte';
@@ -10,6 +10,8 @@
   let loggedIn = $state(!!getToken());
   let galaxy = $state<GalaxyData | null>(null);
   let character = $state<CharacterView | null>(null);
+  let characters = $state<CharacterView[]>([]);
+  let creating = $state(false);
   let loaded = $state(false);
   let log = $state<string[]>([]);
   let timeScale = $state(1);
@@ -23,6 +25,8 @@
       galaxy = await api.galaxy();
       const me = await api.me();
       character = me.character;
+      characters = me.characters;
+      if (me.character) setCharacterId(me.character.id);
       timeScale = me.timeScale;
       loaded = true;
       stop?.();
@@ -36,9 +40,15 @@
       if ((e as { status?: number }).status === 401) logout();
     }
   }
+  async function select(id: number) {
+    setCharacterId(id);
+    creating = false;
+    await boot();
+  }
   function logout() {
     stop?.();
     setToken(null);
+    setCharacterId(null);
     loggedIn = false;
     character = null;
     loaded = false;
@@ -52,13 +62,30 @@
 {#if !loggedIn}
   <Login onAuthed={() => ((loggedIn = true), boot())} />
 {:else if loaded && galaxy}
-  {#if !character}
-    <CreateCharacter {galaxy} onCreated={(c) => (character = c)} />
+  {#if !character || creating}
+    <CreateCharacter
+      {galaxy}
+      onCreated={(c) => {
+        creating = false;
+        void select(c.id);
+      }}
+    />
+    {#if creating}<p style="text-align:center">
+        <button onclick={() => (creating = false)}>Cancel</button>
+      </p>{/if}
   {:else}
     <main>
       <header>
         <h1>Outer Rim Trade</h1>
-        <button onclick={logout}>Log out</button>
+        <div class="who">
+          <select value={getCharacterId()} onchange={(e) => select(Number(e.currentTarget.value))}>
+            {#each characters as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+          </select>
+          {#if characters.length < 3}<button onclick={() => (creating = true)}>
+              New character
+            </button>{/if}
+          <button onclick={logout}>Log out</button>
+        </div>
       </header>
       <div class="layout">
         <GalaxyMap
@@ -87,6 +114,10 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1rem;
+  }
+  .who {
+    display: flex;
+    gap: 0.5rem;
   }
   .layout {
     display: grid;

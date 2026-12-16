@@ -1,6 +1,7 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRng } from '@swmmo/shared';
 import { withTx } from '../src/db';
+import { Scheduler } from '../src/jobs';
 import {
   charAccount,
   InsufficientFundsError,
@@ -126,5 +127,40 @@ describe('ledger', () => {
     );
     expect(await ledgerBalance(w.db, charAccount(a.characterId), 'item:scrap')).toBe(10);
     expect((await verifyLedger(w.db)).ok).toBe(true);
+  });
+});
+
+describe('reconciliation job (2A.20)', () => {
+  it('stays quiet when the books balance, reschedules itself daily, and is idempotent per day', async () => {
+    const { scheduleReconcile, jobHandlers } = await import('../src/commands');
+    await w.newPlayer();
+    await withTx(w.db, (tx) => scheduleReconcile(tx, new Date(w.clock.t)));
+    await withTx(w.db, (tx) => scheduleReconcile(tx, new Date(w.clock.t))); // same day: no duplicate
+    expect(
+      (await w.db.query(`SELECT count(*)::int n FROM jobs WHERE type='ledger.reconcile'`)).rows[0]
+        .n,
+    ).toBe(1);
+    w.advance(1);
+    expect(await new Scheduler(w.db, jobHandlers, w.ctx, w.hub, w.ctx.now).runDue()).toBe(1);
+    expect((await w.db.query('SELECT count(*)::int n FROM system_alerts')).rows[0].n).toBe(0);
+    const next = (
+      await w.db.query(`SELECT run_at FROM jobs WHERE status='pending' AND type='ledger.reconcile'`)
+    ).rows;
+    expect(next).toHaveLength(1);
+    expect(next[0].run_at.getTime() - w.clock.t).toBeGreaterThan(23 * 3600 * 1000);
+  });
+
+  it('raises an alert when a cached balance drifts from the ledger', async () => {
+    const { scheduleReconcile, jobHandlers } = await import('../src/commands');
+    const p = await w.newPlayer();
+    await w.db.query('UPDATE characters SET credits = credits + 7 WHERE id=$1', [p.characterId]); // simulated corruption
+    await withTx(w.db, (tx) => scheduleReconcile(tx, new Date(w.clock.t)));
+    w.advance(1);
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await new Scheduler(w.db, jobHandlers, w.ctx, w.hub, w.ctx.now).runDue();
+    errors.mockRestore();
+    const alert = (await w.db.query('SELECT kind, detail FROM system_alerts')).rows[0];
+    expect(alert.kind).toBe('ledger_drift');
+    expect(JSON.stringify(alert.detail)).toContain(`char ${p.characterId}`);
   });
 });

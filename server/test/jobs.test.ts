@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { Scheduler, enqueueJob, type JobHandler } from '../src/jobs';
+import { Scheduler, enqueueJob, logicalNow, type JobHandler } from '../src/jobs';
 import { jobHandlers } from '../src/commands';
 import { withTx } from '../src/db';
 import type { GameContext } from '../src/pipeline';
@@ -103,5 +103,84 @@ describe('job processing', () => {
       status: 'failed',
       attempts: 5,
     });
+  });
+});
+
+describe('scheduler ordering, keys and limits (2A.8)', () => {
+  const at = () => new Date(w.clock.t);
+  const record = (log: string[]): Record<string, JobHandler<GameContext>> => ({
+    t: async (_tx, job) => {
+      log.push(`${job.payload.n}`);
+      return [];
+    },
+  });
+
+  it('runs jobs by run_at, then priority', async () => {
+    const log: string[] = [];
+    await withTx(w.db, async (tx) => {
+      await enqueueJob(tx, 't', { n: 'late' }, new Date(w.clock.t + 2000));
+      await enqueueJob(tx, 't', { n: 'low' }, at(), { priority: 0 });
+      await enqueueJob(tx, 't', { n: 'high' }, at(), { priority: 5 });
+      await enqueueJob(tx, 't', { n: 'early' }, new Date(w.clock.t - 5000));
+    });
+    w.advance(10);
+    await new Scheduler(w.db, record(log), w.ctx, w.hub, w.ctx.now).runDue();
+    expect(log).toEqual(['early', 'high', 'low', 'late']);
+  });
+
+  it('unique keys prevent double-scheduling', async () => {
+    const ids = await withTx(w.db, async (tx) => [
+      await enqueueJob(tx, 't', { n: 1 }, at(), { uniqueKey: 'nightly:2026-01-01' }),
+      await enqueueJob(tx, 't', { n: 2 }, at(), { uniqueKey: 'nightly:2026-01-01' }),
+    ]);
+    expect(ids[0]).toBe(ids[1]);
+    expect((await w.db.query('SELECT count(*)::int n FROM jobs')).rows[0].n).toBe(1);
+  });
+
+  it('applies per-account and per-type limits per pass, and the rest run next pass', async () => {
+    const log: string[] = [];
+    await withTx(w.db, async (tx) => {
+      for (let i = 0; i < 5; i++) await enqueueJob(tx, 't', { n: `a${i}` }, at(), { accountId: 1 });
+      await enqueueJob(tx, 't', { n: 'b0' }, at(), { accountId: 2 });
+    });
+    w.advance(1);
+    const s = new Scheduler(w.db, record(log), w.ctx, w.hub, w.ctx.now);
+    expect(await s.runDue({ perAccountMax: 2 })).toBe(3); // 2 from account 1, 1 from account 2
+    expect(await s.runDue({ perAccountMax: 2 })).toBe(2);
+    expect(await s.runDue({ perAccountMax: 2 })).toBe(1);
+    expect(log).toHaveLength(6);
+    expect(await s.runDue({ maxJobs: 1 })).toBe(0);
+  });
+
+  it('handlers see logical time (run_at), not wall-clock, after downtime', async () => {
+    const seen: number[] = [];
+    const handlers: Record<string, JobHandler<GameContext>> = {
+      t: async (_tx, job) => {
+        seen.push(logicalNow(job).getTime());
+        return [];
+      },
+    };
+    const due = w.clock.t + 1000;
+    await withTx(w.db, (tx) => enqueueJob(tx, 't', {}, new Date(due)));
+    w.advance(3 * 24 * 3600); // three days of downtime
+    await new Scheduler(w.db, handlers, w.ctx, w.hub, w.ctx.now).runDue();
+    expect(seen).toEqual([due]);
+    expect(w.clock.t).toBeGreaterThan(due + 24 * 3600 * 1000);
+  });
+
+  it('processes a backlog after downtime in original order', async () => {
+    const log: string[] = [];
+    await withTx(w.db, async (tx) => {
+      for (const [i, off] of [
+        [3, 3000],
+        [1, 1000],
+        [2, 2000],
+      ] as const) {
+        await enqueueJob(tx, 't', { n: String(i) }, new Date(w.clock.t + off));
+      }
+    });
+    w.advance(86400);
+    await new Scheduler(w.db, record(log), w.ctx, w.hub, w.ctx.now).runDue();
+    expect(log).toEqual(['1', '2', '3']);
   });
 });

@@ -6,8 +6,35 @@ export interface Job {
   id: number;
   type: string;
   payload: Record<string, unknown>;
+  /**
+   * The job's LOGICAL time. After downtime a job runs late in wall-clock terms, but time-dependent
+   * effects (spawn expiry, decay, influence) must be computed from run_at, not from "now".
+   */
   run_at: Date;
   attempts: number;
+  priority: number;
+  account_id: number | null;
+}
+
+/** Logical time for a job's effects; always prefer this over `new Date()` inside handlers. */
+export const logicalNow = (job: Job): Date => job.run_at;
+
+export interface RunLimits {
+  /** Stop after this many jobs in one pass (small transactional batches). */
+  maxJobs?: number;
+  /** At most this many jobs per account per pass; the rest wait for the next pass. */
+  perAccountMax?: number;
+  /** At most this many jobs of one type per pass. */
+  perTypeMax?: number;
+}
+
+export interface EnqueueOptions {
+  /** Higher runs first among jobs due at the same time. */
+  priority?: number;
+  /** Prevents double-scheduling: enqueueing an existing key returns the existing job's id. */
+  uniqueKey?: string;
+  /** Owning account; the scheduler rate-limits per account. */
+  accountId?: number;
 }
 
 export async function enqueueJob(
@@ -15,12 +42,27 @@ export async function enqueueJob(
   type: string,
   payload: Record<string, unknown>,
   runAt: Date,
+  opts: EnqueueOptions = {},
 ): Promise<number> {
   const r = await tx.query<{ id: number }>(
-    'INSERT INTO jobs (type, payload, run_at) VALUES ($1,$2,$3) RETURNING id',
-    [type, JSON.stringify(payload), runAt],
+    `INSERT INTO jobs (type, payload, run_at, priority, unique_key, account_id)
+     VALUES ($1,$2,$3,$4,$5,$6)
+     ON CONFLICT (unique_key) WHERE unique_key IS NOT NULL DO NOTHING
+     RETURNING id`,
+    [
+      type,
+      JSON.stringify(payload),
+      runAt,
+      opts.priority ?? 0,
+      opts.uniqueKey ?? null,
+      opts.accountId ?? null,
+    ],
   );
-  return r.rows[0]!.id;
+  if (r.rows[0]) return r.rows[0].id;
+  const existing = await tx.query<{ id: number }>('SELECT id FROM jobs WHERE unique_key=$1', [
+    opts.uniqueKey,
+  ]);
+  return existing.rows[0]!.id;
 }
 
 /**
@@ -48,30 +90,48 @@ export class Scheduler<Ctx> {
    * transaction, so several schedulers (or a crash mid-job) can never apply a job twice
    * or lose one: a rollback leaves the row pending for the next pass.
    */
-  async runDue(): Promise<number> {
+  async runDue(limits: RunLimits = {}): Promise<number> {
+    const { maxJobs = 500, perAccountMax = 50, perTypeMax = 500 } = limits;
+    const perAccount = new Map<number, number>();
+    const perType = new Map<string, number>();
     let processed = 0;
-    for (;;) {
-      const claimed = await this.claimAndRun();
+    let attempted = 0;
+    while (attempted < maxJobs) {
+      const blockedAccounts = [...perAccount].filter(([, n]) => n >= perAccountMax).map(([a]) => a);
+      const blockedTypes = [...perType].filter(([, n]) => n >= perTypeMax).map(([t]) => t);
+      const claimed = await this.claimAndRun(blockedAccounts, blockedTypes, (job) => {
+        if (job.account_id !== null)
+          perAccount.set(job.account_id, (perAccount.get(job.account_id) ?? 0) + 1);
+        perType.set(job.type, (perType.get(job.type) ?? 0) + 1);
+      });
       if (claimed === 'none') break;
+      attempted++;
       if (claimed === 'ok') processed++;
     }
     return processed;
   }
 
-  private async claimAndRun(): Promise<'none' | 'ok' | 'failed'> {
+  private async claimAndRun(
+    blockedAccounts: number[],
+    blockedTypes: string[],
+    onClaim: (job: Job) => void,
+  ): Promise<'none' | 'ok' | 'failed'> {
     let failedJob: { id: number; error: string } | null = null;
     let events: GameEvent[] = [];
     let outcome: 'none' | 'ok' | 'failed' = 'none';
     try {
       outcome = await withTx(this.db, async (tx) => {
         const r = await tx.query<Job>(
-          `SELECT id, type, payload, run_at, attempts FROM jobs
+          `SELECT id, type, payload, run_at, attempts, priority, account_id FROM jobs
             WHERE status='pending' AND run_at <= $1
-            ORDER BY run_at, id LIMIT 1 FOR UPDATE SKIP LOCKED`,
-          [this.now()],
+              AND (account_id IS NULL OR NOT (account_id = ANY($2::bigint[])))
+              AND NOT (type = ANY($3::text[]))
+            ORDER BY run_at, priority DESC, id LIMIT 1 FOR UPDATE SKIP LOCKED`,
+          [this.now(), blockedAccounts, blockedTypes],
         );
         const job = r.rows[0];
         if (!job) return 'none' as const;
+        onClaim(job);
         const handler = this.handlers[job.type];
         if (!handler) throw new JobFailure(job.id, `no handler for job type ${job.type}`);
         try {

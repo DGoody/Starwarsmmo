@@ -51,3 +51,10 @@ function toView(r: Row): CharacterView {
         : null,
   };
 }
+
+export async function listCharacterViews(db: Db | Tx, accountId: number): Promise<CharacterView[]> {
+  const r = await db.query<Row>('SELECT * FROM characters WHERE account_id=$1 ORDER BY id', [
+    accountId,
+  ]);
+  return r.rows.map(toView);
+}

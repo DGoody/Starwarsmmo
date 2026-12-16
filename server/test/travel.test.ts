@@ -101,14 +101,8 @@ describe('travel command', () => {
     expect((await w.db.query('SELECT count(*)::int n FROM jobs')).rows[0].n).toBe(0);
   });
 
-  it('enforces one character per account and unique names', async () => {
-    const p = await w.newPlayer('Han Soloway');
-    await expect(
-      w.cmd({ accountId: p.accountId, characterId: p.characterId }, 'character.create', {
-        name: 'Another',
-        startPlanet: 'corellia',
-      }),
-    ).rejects.toMatchObject({ code: 'has_character' });
+  it('enforces unique names', async () => {
+    await w.newPlayer('Han Soloway');
     await expect(w.newPlayer('han soloway')).rejects.toMatchObject({ code: 'name_taken' });
   });
 

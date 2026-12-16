@@ -8,6 +8,13 @@ import type {
 
 let token: string | null = localStorage.getItem('token');
 export const getToken = () => token;
+let characterId: number | null = Number(localStorage.getItem('character')) || null;
+export const getCharacterId = () => characterId;
+export function setCharacterId(id: number | null) {
+  characterId = id;
+  if (id) localStorage.setItem('character', String(id));
+  else localStorage.removeItem('character');
+}
 export function setToken(t: string | null) {
   token = t;
   if (t) localStorage.setItem('token', t);
@@ -41,7 +48,12 @@ export const api = {
   },
   galaxy: () => req<GalaxyData>('/api/galaxy'),
   me: () =>
-    req<{ character: CharacterView | null; serverTime: string; timeScale: number }>('/api/me'),
+    req<{
+      character: CharacterView | null;
+      characters: CharacterView[];
+      serverTime: string;
+      timeScale: number;
+    }>('/api/me'),
   command: <T extends CommandType>(type: T, payload: CommandPayload<T>) =>
     req<CharacterView>('/api/command', { method: 'POST', body: JSON.stringify({ type, payload }) }),
 };
@@ -52,7 +64,9 @@ export function connectEvents(onEvent: (e: ServerEvent) => void): () => void {
   let closed = false;
   const open = () => {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    ws = new WebSocket(`${proto}://${location.host}/ws?token=${encodeURIComponent(token ?? '')}`);
+    ws = new WebSocket(
+      `${proto}://${location.host}/ws?token=${encodeURIComponent(token ?? '')}&character=${characterId ?? ''}`,
+    );
     ws.onmessage = (m) => onEvent(JSON.parse(m.data));
     ws.onclose = (ev) => {
       if (!closed && ev.code !== 4401) setTimeout(open, 2000);

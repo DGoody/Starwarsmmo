@@ -5,7 +5,8 @@ import { loadContent } from './content';
 import { loadGalaxy } from './galaxy';
 import { Hub } from './events';
 import { Scheduler } from './jobs';
-import { jobHandlers } from './commands';
+import { jobHandlers, scheduleReconcile } from './commands';
+import { withTx } from './db';
 import { buildApp } from './app';
 import type { GameContext } from './pipeline';
 
@@ -23,6 +24,8 @@ const ctx: GameContext = {
   bus: hub,
   now: () => new Date(),
 };
+
+await withTx(db, (tx) => scheduleReconcile(tx, new Date()));
 
 // On boot the scheduler immediately processes jobs that came due while the server was down.
 const scheduler = new Scheduler(db, jobHandlers, ctx, hub, ctx.now);

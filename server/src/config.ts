@@ -4,6 +4,8 @@ export interface Config {
   /** Divides content travel times. 1 = as written; 60 = an hour passes in a minute. */
   timeScale: number;
   sessionTtlDays: number;
+  /** Maintenance mode: commands are refused with 503, reads and health still work. */
+  maintenance: boolean;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -12,5 +14,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port: Number(env.PORT ?? 3000),
     timeScale: Number(env.TIME_SCALE ?? 1),
     sessionTtlDays: Number(env.SESSION_TTL_DAYS ?? 30),
+    maintenance: env.MAINTENANCE === '1',
   };
 }

@@ -6,8 +6,9 @@ import websocket from '@fastify/websocket';
 import fastifyStatic from '@fastify/static';
 import { z } from 'zod';
 import type { CommandType, ServerEvent } from '@swmmo/shared';
-import { authenticate, createSession, hashPassword, verifyPassword } from './auth';
-import { getCharacterViewByAccount } from './characters';
+import { authenticate, createSession, hashIp, hashPassword, verifyPassword } from './auth';
+import { getCharacterView, listCharacterViews } from './characters';
+import { RateLimiter } from './ratelimit';
 import { commands } from './commands';
 import { CommandError, runCommand, type GameContext } from './pipeline';
 import type { Hub } from './events';
@@ -22,11 +23,35 @@ const credsSchema = z.object({
   password: z.string().min(8).max(200),
 });
 
-export function buildApp(ctx: GameContext, hub: Hub): FastifyInstance {
+export interface AppOptions {
+  /** Disable rate limiting (tests that hammer the API). */
+  rateLimit?: boolean;
+}
+
+export function buildApp(ctx: GameContext, hub: Hub, opts: AppOptions = {}): FastifyInstance {
   const app = Fastify({ logger: false });
   const db = ctx.db;
 
   app.register(websocket);
+
+  // Rate limits (2A.17): strict on auth per IP, moderate on commands per account, loose elsewhere.
+  const authLimit = new RateLimiter(10, 0.2);
+  const cmdLimit = new RateLimiter(20, 10);
+  const readLimit = new RateLimiter(60, 30);
+  app.addHook('onRequest', async (req, reply) => {
+    if (opts.rateLimit === false || !req.url.startsWith('/api/')) return;
+    const route = req.url.split('?')[0]!;
+    const who = req.headers.authorization ?? req.ip;
+    const limiter =
+      route === '/api/login' || route === '/api/register'
+        ? authLimit
+        : route === '/api/command'
+          ? cmdLimit
+          : readLimit;
+    const key = limiter === authLimit ? req.ip : `${who}`;
+    if (!limiter.take(key))
+      return reply.status(429).send({ error: 'rate_limited', message: 'slow down' });
+  });
 
   app.setErrorHandler((err: unknown, _req, reply) => {
     if (err instanceof CommandError)
@@ -41,8 +66,19 @@ export function buildApp(ctx: GameContext, hub: Hub): FastifyInstance {
   });
 
   const bearer = (header: string | undefined) => header?.replace(/^Bearer /, '');
-  async function requireAuth(header: string | undefined) {
-    const a = await authenticate(db, bearer(header));
+  const wantedCharacter = (h: string | string[] | undefined) => {
+    const n = Number(Array.isArray(h) ? h[0] : h);
+    return Number.isInteger(n) && n > 0 ? n : null;
+  };
+  async function requireAuth(headers: {
+    authorization?: string;
+    'x-character-id'?: string | string[];
+  }) {
+    const a = await authenticate(
+      db,
+      bearer(headers.authorization),
+      wantedCharacter(headers['x-character-id']),
+    );
     if (!a) throw new CommandError('unauthorized', 'login required', 401);
     return a;
   }
@@ -77,46 +113,73 @@ export function buildApp(ctx: GameContext, hub: Hub): FastifyInstance {
 
   app.get('/api/galaxy', async () => ctx.galaxy);
 
+  // Health + job-queue metrics for uptime monitors and the admin dashboard.
+  app.get('/api/health', async (_req, reply) => {
+    try {
+      const q = await db.query<{
+        pending: number;
+        overdue: number;
+        failed: number;
+        lag: number | null;
+      }>(
+        `SELECT count(*) FILTER (WHERE status='pending')::int AS pending,
+                count(*) FILTER (WHERE status='pending' AND run_at < $1)::int AS overdue,
+                count(*) FILTER (WHERE status='failed')::int AS failed,
+                EXTRACT(EPOCH FROM ($1::timestamptz - min(run_at) FILTER (WHERE status='pending' AND run_at < $1)))::float AS lag
+           FROM jobs`,
+        [ctx.now()],
+      );
+      const r = q.rows[0]!;
+      return {
+        ok: true,
+        maintenance: ctx.config.maintenance,
+        jobs: {
+          pending: r.pending,
+          overdue: r.overdue,
+          failed: r.failed,
+          oldestOverdueSeconds: r.lag,
+        },
+      };
+    } catch {
+      return reply.status(503).send({ ok: false });
+    }
+  });
+
   app.get('/api/me', async (req) => {
-    const a = await requireAuth(req.headers.authorization);
+    const a = await requireAuth(req.headers);
     return {
-      character: await getCharacterViewByAccount(db, a.accountId),
+      character: a.characterId ? await getCharacterView(db, a.characterId) : null,
+      characters: await listCharacterViews(db, a.accountId),
       serverTime: ctx.now().toISOString(),
     };
   });
 
   app.post<{ Body: { type: CommandType; payload: unknown } }>('/api/command', async (req) => {
-    const a = await requireAuth(req.headers.authorization);
+    if (ctx.config.maintenance)
+      throw new CommandError('maintenance', 'the galaxy is undergoing maintenance', 503);
+    const a = await requireAuth(req.headers);
     const { type, payload } = req.body ?? ({} as never);
-    return runCommand(ctx, commands, a, type, payload);
+    return runCommand(ctx, commands, { ...a, ipHash: hashIp(req.ip) }, type, payload);
   });
 
   app.register(async (instance) => {
     instance.get('/ws', { websocket: true }, async (socket, req) => {
-      const token = new URL(req.url, 'http://x').searchParams.get('token') ?? undefined;
-      const a = await authenticate(db, token ?? undefined);
+      const q = new URL(req.url, 'http://x').searchParams;
+      const a = await authenticate(
+        db,
+        q.get('token') ?? undefined,
+        wantedCharacter(q.get('character') ?? undefined),
+      );
       if (!a) return socket.close(4401, 'unauthorized');
       const send = (m: string) => socket.readyState === socket.OPEN && socket.send(m);
       const hello: ServerEvent = {
         type: 'hello',
-        character: await getCharacterViewByAccount(db, a.accountId),
+        character: a.characterId ? await getCharacterView(db, a.characterId) : null,
       };
       send(JSON.stringify(hello));
-      // A character created over REST after connecting is picked up via the 'hello' command event.
-      let unsub = a.characterId ? hub.subscribe(a.characterId, send) : () => undefined;
-      const poll = a.characterId
-        ? null
-        : setInterval(async () => {
-            const c = await authenticate(db, token ?? undefined);
-            if (c?.characterId) {
-              unsub = hub.subscribe(c.characterId, send);
-              if (poll) clearInterval(poll);
-            }
-          }, 2000);
-      socket.on('close', () => {
-        unsub();
-        if (poll) clearInterval(poll);
-      });
+      // Clients reconnect after creating a character, so a character-less socket has nothing to stream.
+      const unsub = a.characterId ? hub.subscribe(a.characterId, send) : () => undefined;
+      socket.on('close', unsub);
     });
   });
 

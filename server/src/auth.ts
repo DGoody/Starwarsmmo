@@ -31,20 +31,37 @@ export async function createSession(db: Db, accountId: number, ttlDays: number):
 
 export interface AuthedAccount {
   accountId: number;
+  /** The selected character (header `x-character-id`, else the account's oldest), or null if none. */
   characterId: number | null;
+  characterIds: number[];
 }
+
+export const MAX_CHARACTERS_PER_ACCOUNT = 3;
 
 export async function authenticate(
   db: Db,
   token: string | undefined,
+  wantedCharacterId?: number | null,
 ): Promise<AuthedAccount | null> {
   if (!token) return null;
-  const r = await db.query<{ account_id: number; character_id: number | null }>(
-    `SELECT s.account_id, c.id AS character_id FROM sessions s
-       LEFT JOIN characters c ON c.account_id = s.account_id
-      WHERE s.token_hash=$1 AND s.expires_at > now()`,
+  const r = await db.query<{ account_id: number }>(
+    'SELECT account_id FROM sessions WHERE token_hash=$1 AND expires_at > now()',
     [sha256(token)],
   );
   const row = r.rows[0];
-  return row ? { accountId: row.account_id, characterId: row.character_id } : null;
+  if (!row) return null;
+  const chars = await db.query<{ id: number }>(
+    'SELECT id FROM characters WHERE account_id=$1 ORDER BY id',
+    [row.account_id],
+  );
+  const characterIds = chars.rows.map((c) => c.id);
+  const characterId =
+    wantedCharacterId && characterIds.includes(wantedCharacterId)
+      ? wantedCharacterId
+      : (characterIds[0] ?? null);
+  return { accountId: row.account_id, characterId, characterIds };
 }
+
+/** Audit trail stores a salted hash of the IP, never the address itself. */
+export const hashIp = (ip: string, salt = process.env.IP_HASH_SALT ?? 'swmmo-dev-salt') =>
+  createHash('sha256').update(`${salt}:${ip}`).digest('hex').slice(0, 24);
