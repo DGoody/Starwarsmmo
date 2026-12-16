@@ -3,6 +3,8 @@
 Free, non-commercial, text/UI-driven economy + politics MMO. **Status: M1 (foundation) complete.**
 No official art, logos or audio; visuals are procedural SVG/CSS. Star Wars is Lucasfilm/Disney IP.
 
+The full design is in [`docs/PLAN.md`](docs/PLAN.md) (v2).
+
 ## Run locally
 
 Requirements: Node 22+, PostgreSQL 16 (or `docker compose up -d db`).
