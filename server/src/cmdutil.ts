@@ -1,4 +1,5 @@
 import type { Destination, ShipStats } from '@swmmo/shared';
+import { loadShipFit } from './fitting';
 import { accessibleLocation } from './access';
 import type { Where } from './assets';
 import { getCharacterView } from './characters';
@@ -44,16 +45,19 @@ export interface LockedShip {
   insured: boolean;
   insured_at: Date | null;
   stats: ShipStats;
+  flightBlockers: string[];
 }
 
 export async function lockShip(tx: Tx, shipId: number): Promise<LockedShip> {
-  const r = await tx.query<LockedShip>(
-    `SELECT a.id, a.location_type, a.location_id, a.stats, s.status, s.fuel, s.insured, s.insured_at
+  const r = await tx.query<Omit<LockedShip, 'stats' | 'flightBlockers'>>(
+    `SELECT a.id, a.location_type, a.location_id, s.status, s.fuel, s.insured, s.insured_at
        FROM assets a JOIN ships s ON s.asset_id = a.id WHERE a.id=$1 FOR UPDATE OF a, s`,
     [shipId],
   );
   if (!r.rows[0]) throw new CommandError('no_ship', 'no such ship', 404);
-  return r.rows[0];
+  // stats are the derived fit (hull + fitted modules), not the raw hull snapshot
+  const fit = await loadShipFit(tx, shipId);
+  return { ...r.rows[0], stats: fit.result.ship, flightBlockers: fit.result.flightBlockers };
 }
 
 export async function resolveDestination(

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { statSchemas, type ShipStats } from '@swmmo/shared';
+import { computeFit, statSchemas, type ShipStats } from '@swmmo/shared';
 import type { Db } from './db';
 import { CONTENT_DIR } from './content';
 import { syncDefs } from './versions';
@@ -35,6 +35,8 @@ const shipSchema = z.object({
   starter: z.boolean().optional(),
   soldAt: z.array(slug).default([]),
   stats: statSchemas.ship,
+  /** slot id -> module item id fitted when the hull is sold (included in the hull price) */
+  stockFit: z.record(z.string(), id),
 });
 const pair = z.tuple([z.number(), z.number()]);
 const security = z.object({
@@ -123,6 +125,20 @@ export async function readDefs(dir = CONTENT_DIR): Promise<RawDefs> {
     if (it.statSchema) statSchemas[it.statSchema].parse(it.defaultStats);
     if (it.kind === 'unique' && !it.statSchema)
       throw new Error(`unique item ${it.id} needs a statSchema`);
+  }
+  const itemById = new Map(raw.items.map((i) => [i.id, i]));
+  for (const sh of raw.ships) {
+    const fitted = Object.entries(sh.stockFit).map(([slotId, mid]) => {
+      const m = itemById.get(mid);
+      if (!m || m.statSchema !== 'module')
+        throw new Error(`ship ${sh.id}: stock fit item ${mid} is not a module`);
+      return { slotId, stats: statSchemas.module.parse(m.defaultStats) };
+    });
+    const fit = computeFit(sh.stats, fitted);
+    if (!fit.flightReady)
+      throw new Error(
+        `ship ${sh.id}: stock fit is not flightworthy: ${fit.flightBlockers.join('; ')} ${fit.violations.map((v) => v.message).join('; ')}`,
+      );
   }
   if (!raw.balance.some((b) => b.id === 'economy'))
     throw new Error('balance.json needs an "economy" entry');

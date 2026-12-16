@@ -4,7 +4,9 @@ import type {
   CommandType,
   GalaxyData,
   ServerEvent,
-  ShipStats,
+  FitResult,
+  HullStats,
+  ModuleStats,
 } from '@swmmo/shared';
 
 export interface InventoryView {
@@ -31,6 +33,7 @@ export interface InventoryView {
     soulbound: boolean;
     hazard: string | null;
     mass: number;
+    stats: Record<string, unknown> | null;
     accessible: boolean;
   }[];
 }
@@ -43,8 +46,9 @@ export interface Catalog {
     hazard: string | null;
     contraband: boolean;
     mass: number;
+    module: ModuleStats | null;
   }[];
-  ships: { id: string; name: string; price: number; soldAt: string[]; stats: ShipStats }[];
+  ships: { id: string; name: string; price: number; soldAt: string[]; stats: HullStats }[];
   refuelPricePerUnit: number;
   vendorSellRatio: number;
 }
@@ -113,6 +117,20 @@ export const api = {
       }[]
     >('/api/wrecks'),
   inventory: () => req<InventoryView>('/api/inventory'),
+  shipFit: (id: number) =>
+    req<{
+      shipId: number;
+      hull: HullStats;
+      modules: {
+        slotId: string;
+        assetId: number;
+        typeId: string;
+        name: string;
+        condition: number | null;
+        stats: ModuleStats;
+      }[];
+      result: FitResult;
+    }>(`/api/ships/${id}/fit`),
   catalog: () => req<Catalog>('/api/catalog'),
   command: <T extends CommandType, R = CharacterView>(type: T, payload: CommandPayload<T>) =>
     req<R>('/api/command', { method: 'POST', body: JSON.stringify({ type, payload }) }),

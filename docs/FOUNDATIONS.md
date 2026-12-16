@@ -4,10 +4,27 @@ This records what the foundational systems (plan section 2A) look like in code a
 plan left a range. `docs/PLAN.md` now holds the latest plan (v2 with section 3B ship fitting and combat);
 `docs/COMBAT.md` is the standalone combat handoff.
 
-**Known gap:** the latest plan's M1b calls for ships built on the section 3B fitting structure (slot layouts, PG/CPU/
-thermal/mass/volume/signature budgets, module assets in slots, derived-stats pipeline with golden tests, fitting
-screen). M1b as built has only a flat ship stat block (cargo, fuel, hyperdrive class, combat stats); the fitting model
-is still to do (also covered by M4.7).
+## M1b ship fitting (plan section 3B, foundation)
+
+Built: hull definitions with slot layouts and budgets (`content/ships.json`), module items as unique assets
+(`statSchema: "module"`, ~30 tier-1 NPC modules in `content/items.json`), modules located in `ship_slot` with a
+`ship_fittings` table, a deterministic derived-stats pipeline in `shared/src/fitting.ts` (hull base, flat adds,
+percentage modifiers with stacking penalties, skill/crew/mode/temporary hooks, overweight loss, wear), budget
+validation (PG, CPU, thermal, module volume, slot kind/size), flight readiness (mandatory core slots, hyperdrive
+mass limit), `ship.fit` / `ship.unfit` commands, `GET /api/ships/:id/fit`, and a fitting screen with live preview.
+Golden tests pin the stock fits to the pre-fitting flat numbers.
+
+Decisions where the plan left room:
+
+- Stock fits ship with each hull (included in the hull price). Hulls store a stat snapshot on the asset, modules
+  store theirs, so derived stats need no content lookup.
+- Wear scales a module's own contribution (equivalent to the plan's final scaling step for flat effects) but never
+  PG/CPU/thermal capacity, so a worn reactor cannot invalidate a fit.
+- Mass is dry mass (hull plus modules); cargo mass is not yet included in jump mass.
+- A fitted module cannot be moved or sold; destroying a ship destroys its modules; in a destroyed-ship ambush each
+  module independently survives into debris (`shipDestroyChance`), and a wrecked hulk keeps half in the wreck.
+- Refits are instant and free for now; timed refits, fees, hangars, rigs, modes, software, overload and saved fits
+  are M4.7. Existing dev databases must be reset (`npm run db:reset`) because hull snapshots changed shape.
 
 ## M1a — platform
 

@@ -1,7 +1,7 @@
 > **Implementation status (not part of the plan):** M1a, M1b and M1c are built (see `docs/FOUNDATIONS.md`). The
 > galaxy is the lore-accurate 46-system / 67-body content set with 13 playable planets (see `tools/lore/README.md`).
-> Known gap against this plan: M1b's ship-fitting structure (section 3B: slot layouts, PG/CPU/thermal budgets,
-> module assets in slots, derived-stats pipeline) is **not built yet**; ships currently carry a flat stat block.
+> Section 3B's foundation is built (slots, budgets, modules in slots, derived-stats pipeline, fitting screen);
+> the rest of 3B (rigs, modes, software, overload, timed refits, hangars) is M4.7.
 > Section 13A (combat) is kept in full in `docs/COMBAT.md`.
 
 # Star Wars Browser MMO: Project Plan (v2, consolidated)

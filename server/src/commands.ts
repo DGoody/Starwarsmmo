@@ -4,6 +4,7 @@ import { createAsset, destroyAsset, getAsset, moveAsset, typeInfo } from './asse
 import { arrivalHooks } from './hooks';
 import { createShip, grantStarterKit } from './ships';
 import { m1cCommands, m1cJobHandlers } from './commands-m1c';
+import { fittingCommands } from './commands-fitting';
 import { piracyHook } from './encounters';
 import { interruptSalvage } from './wrecks';
 import { done, lockCharacter, lockIdle, lockShip, resolveDestination } from './cmdutil';
@@ -20,6 +21,7 @@ if (!arrivalHooks.includes(piracyHook)) arrivalHooks.push(piracyHook);
 
 export const commands: CommandRegistry = {
   ...m1cCommands,
+  ...fittingCommands,
   async 'character.create'(tx, input, actor, ctx) {
     const owned = await tx.query<{ n: number }>(
       'SELECT count(*)::int n FROM characters WHERE account_id=$1',
@@ -76,6 +78,13 @@ export const commands: CommandRegistry = {
       throw new CommandError('ship_elsewhere', 'your ship is not here', 409);
     if (ship.status !== 'ready')
       throw new CommandError('ship_unavailable', `your ship is ${ship.status}`, 409);
+
+    if (ship.flightBlockers.length)
+      throw new CommandError(
+        'not_flightworthy',
+        `your ship cannot fly: ${ship.flightBlockers.join('; ')}`,
+        409,
+      );
 
     // Fuel is the travel sink: burned from the tank, replaced by buying fuel with credits.
     const fuel = fuelCost(plan.baseSeconds, ship.stats.burnRate);

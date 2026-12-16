@@ -1,3 +1,4 @@
+import { loadShipFit } from './fitting';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -171,6 +172,7 @@ export function buildApp(ctx: GameContext, hub: Hub, opts: AppOptions = {}): Fas
         hazard: i.hazard ?? null,
         contraband: i.contraband ?? false,
         mass: i.mass,
+        module: i.statSchema === 'module' ? i.defaultStats : null,
       })),
     ships: [...ctx.defs.ships.values()]
       .filter((x) => !x.starter)
@@ -178,6 +180,32 @@ export function buildApp(ctx: GameContext, hub: Hub, opts: AppOptions = {}): Fas
     refuelPricePerUnit: ctx.defs.balance.refuelPricePerUnit,
     vendorSellRatio: ctx.defs.balance.vendorSellRatio,
   }));
+
+  // A ship's fit: hull, slot layout, fitted modules and the derived stats/budgets (plan 3B.11).
+  app.get<{ Params: { id: string } }>('/api/ships/:id/fit', async (req) => {
+    const characterId = await needCharacter(req.headers);
+    const shipId = Number(req.params.id);
+    const own = await db.query(
+      `SELECT 1 FROM assets a JOIN ships s ON s.asset_id=a.id
+        WHERE a.id=$1 AND a.owner_type='character' AND a.owner_id=$2`,
+      [shipId, characterId],
+    );
+    if (!own.rowCount) throw new CommandError('not_yours', 'that is not your ship', 404);
+    const fit = await loadShipFit(db, shipId);
+    return {
+      shipId,
+      hull: fit.hull,
+      modules: fit.modules.map((m) => ({
+        slotId: m.slotId,
+        assetId: m.assetId,
+        typeId: m.typeId,
+        name: ctx.defs.items.get(m.typeId)?.name ?? m.typeId,
+        condition: m.condition,
+        stats: m.stats,
+      })),
+      result: fit.result,
+    };
+  });
 
   app.get('/api/inventory', async (req) => {
     const a = await requireAuth(req.headers);

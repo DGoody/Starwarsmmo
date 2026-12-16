@@ -2,6 +2,7 @@ import { statSchemas } from '@swmmo/shared';
 import type { Db, Tx } from './db';
 import type { Defs } from './defs';
 import { postLedger, SYS_MINT, SYS_VOID } from './ledger';
+import { loadShipFit } from './fitting';
 import { hashDef } from './versions';
 
 /**
@@ -13,6 +14,7 @@ export type OwnerType = 'character' | 'npc' | 'system';
 export type LocType =
   | 'inventory' // carried by a character (id = character id)
   | 'ship_hold' // in a ship's hold (id = ship asset id)
+  | 'ship_slot' // fitted in a ship slot (id = ship asset id; slot in ship_fittings)
   | 'container' // inside a container item (id = container asset id)
   | 'dock' // a ship parked at a planet (id = planet id)
   | 'warehouse' // stored at a planet (id = planet id)
@@ -157,6 +159,10 @@ async function checkPlacement(
       throw new AssetError('over_capacity', 'there is not enough room there');
   };
   switch (to.locType) {
+    case 'ship_slot':
+      if (t.statSchema !== 'module' || to.ownerType !== 'character')
+        throw new AssetError('bad_location', 'only modules can be fitted');
+      return;
     case 'wreck':
       return; // wrecks hold anything, ships included
     case 'dock':
@@ -198,7 +204,7 @@ async function checkPlacement(
       const s = await getRow(tx, to.locId, false);
       if (!typeInfo(defs, s.type_id).isShip) throw new AssetError('bad_location', 'not a ship');
       if (t.isShip) throw new AssetError('bad_location', 'ships do not carry ships');
-      const stats = statSchemas.ship.parse(s.stats);
+      const stats = (await loadShipFit(tx, s.id)).result.ship;
       if (t.hazard && !stats.hazardRated)
         throw new AssetError('hazard', `${row.type_id} is hazardous: this hold is not rated`);
       fits(
@@ -309,11 +315,13 @@ export async function moveAsset(
   if (row.kind === 'unique' && (t.isShip || t.statSchema === 'container')) {
     const inner = await tx.query(
       `SELECT 1 FROM assets WHERE location_id=$1 AND location_type = ANY($2) LIMIT 1`,
-      [row.id, ['ship_hold', 'container']],
+      [row.id, ['ship_hold', 'ship_slot', 'container']],
     );
     if (ownerChanges && inner.rowCount) throw new AssetError('not_empty', 'empty it first');
   }
   await checkPlacement(tx, defs, { id: row.id, type_id: row.type_id, quantity }, to);
+  if (row.location_type === 'ship_slot')
+    await tx.query('DELETE FROM ship_fittings WHERE module_id=$1', [row.id]);
 
   let resultId = row.id;
   if (row.kind === 'unique') {
@@ -366,6 +374,14 @@ export async function destroyAsset(tx: Tx, assetId: number, quantity: number, re
   const row = await getRow(tx, assetId);
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > row.quantity)
     throw new AssetError('bad_quantity', 'bad quantity');
+  // A destroyed ship takes its fitted modules with it.
+  if (row.kind === 'unique' && row.type_id && row.stats && 'slots' in row.stats) {
+    const fitted = await tx.query<{ id: number }>(
+      `SELECT id FROM assets WHERE location_type='ship_slot' AND location_id=$1`,
+      [row.id],
+    );
+    for (const m of fitted.rows) await destroyAsset(tx, Number(m.id), 1, reason);
+  }
   await postLedger(
     tx,
     reason,

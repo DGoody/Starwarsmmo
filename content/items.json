@@ -173,19 +173,937 @@
       }
     },
     {
-      "id": "shield_gen_mk1",
-      "name": "Shield Generator Mk I",
+      "id": "reactor_s_t1",
+      "name": "Fusion Core S",
       "kind": "unique",
-      "statSchema": "shipComponent",
-      "mass": 20,
-      "volume": 12,
-      "basePrice": 3500,
-      "vendors": ["kuat", "corellia"],
+      "statSchema": "module",
+      "mass": 8,
+      "volume": 4,
+      "basePrice": 1500,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
       "defaultStats": {
-        "slot": "shield",
-        "quality": 300,
-        "powerDraw": 30,
-        "mass": 20
+        "family": "reactor",
+        "slotKind": "reactor",
+        "size": "S",
+        "tier": 1,
+        "pg": 0,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 8,
+        "volume": 4,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "pgOutput",
+            "op": "add",
+            "value": 60
+          },
+          {
+            "stat": "thermalCapacity",
+            "op": "add",
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "reactor_m_t1",
+      "name": "Fusion Core M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 20,
+      "volume": 10,
+      "basePrice": 3500,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "reactor",
+        "slotKind": "reactor",
+        "size": "M",
+        "tier": 1,
+        "pg": 0,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 20,
+        "volume": 10,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "pgOutput",
+            "op": "add",
+            "value": 150
+          },
+          {
+            "stat": "thermalCapacity",
+            "op": "add",
+            "value": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "reactor_s_t2",
+      "name": "Overdriven Core S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 9,
+      "volume": 4,
+      "basePrice": 4200,
+      "vendors": ["kuat", "nar-shaddaa"],
+      "defaultStats": {
+        "family": "reactor",
+        "slotKind": "reactor",
+        "size": "S",
+        "tier": 2,
+        "pg": 0,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 9,
+        "volume": 4,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "pgOutput",
+            "op": "add",
+            "value": 120
+          },
+          {
+            "stat": "thermalCapacity",
+            "op": "add",
+            "value": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "engine_s_t1",
+      "name": "Ion Drive S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 6,
+      "volume": 3,
+      "basePrice": 900,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "engine",
+        "slotKind": "engine",
+        "size": "S",
+        "tier": 1,
+        "pg": 10,
+        "cpu": 0,
+        "heat": 5,
+        "mass": 6,
+        "volume": 3,
+        "signature": 8,
+        "effects": [
+          {
+            "stat": "sublightSpeed",
+            "op": "add",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "engine_s_t2",
+      "name": "Afterburner Drive S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 7,
+      "volume": 4,
+      "basePrice": 3000,
+      "vendors": ["kuat", "nar-shaddaa"],
+      "defaultStats": {
+        "family": "engine",
+        "slotKind": "engine",
+        "size": "S",
+        "tier": 2,
+        "pg": 20,
+        "cpu": 0,
+        "heat": 10,
+        "mass": 7,
+        "volume": 4,
+        "signature": 15,
+        "effects": [
+          {
+            "stat": "sublightSpeed",
+            "op": "add",
+            "value": 160
+          }
+        ]
+      }
+    },
+    {
+      "id": "engine_m_t1",
+      "name": "Ion Drive M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 18,
+      "volume": 8,
+      "basePrice": 2200,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "engine",
+        "slotKind": "engine",
+        "size": "M",
+        "tier": 1,
+        "pg": 25,
+        "cpu": 0,
+        "heat": 8,
+        "mass": 18,
+        "volume": 8,
+        "signature": 12,
+        "effects": [
+          {
+            "stat": "sublightSpeed",
+            "op": "add",
+            "value": 90
+          }
+        ]
+      }
+    },
+    {
+      "id": "engine_m_haul",
+      "name": "Haulage Drive M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 18,
+      "volume": 8,
+      "basePrice": 1800,
+      "vendors": ["corellia", "kuat"],
+      "defaultStats": {
+        "family": "engine",
+        "slotKind": "engine",
+        "size": "M",
+        "tier": 1,
+        "pg": 20,
+        "cpu": 0,
+        "heat": 6,
+        "mass": 18,
+        "volume": 8,
+        "signature": 10,
+        "effects": [
+          {
+            "stat": "sublightSpeed",
+            "op": "add",
+            "value": 80
+          }
+        ]
+      }
+    },
+    {
+      "id": "hyperdrive_s_c10",
+      "name": "Class 1.0 Hyperdrive S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 10,
+      "volume": 6,
+      "basePrice": 2500,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "hyperdrive",
+        "slotKind": "hyperdrive",
+        "size": "S",
+        "tier": 1,
+        "pg": 15,
+        "cpu": 10,
+        "heat": 0,
+        "mass": 10,
+        "volume": 6,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "hyperdriveClass",
+            "op": "add",
+            "value": 1.0
+          },
+          {
+            "stat": "hyperdriveMassLimit",
+            "op": "add",
+            "value": 90
+          }
+        ]
+      }
+    },
+    {
+      "id": "hyperdrive_s_c16",
+      "name": "Class 1.6 Hyperdrive S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 10,
+      "volume": 6,
+      "basePrice": 7500,
+      "vendors": ["kuat", "nar-shaddaa"],
+      "defaultStats": {
+        "family": "hyperdrive",
+        "slotKind": "hyperdrive",
+        "size": "S",
+        "tier": 2,
+        "pg": 25,
+        "cpu": 15,
+        "heat": 0,
+        "mass": 10,
+        "volume": 6,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "hyperdriveClass",
+            "op": "add",
+            "value": 1.6
+          },
+          {
+            "stat": "hyperdriveMassLimit",
+            "op": "add",
+            "value": 130
+          }
+        ]
+      }
+    },
+    {
+      "id": "hyperdrive_m_c10",
+      "name": "Class 1.0 Hyperdrive M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 20,
+      "volume": 10,
+      "basePrice": 4000,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "hyperdrive",
+        "slotKind": "hyperdrive",
+        "size": "M",
+        "tier": 1,
+        "pg": 20,
+        "cpu": 14,
+        "heat": 0,
+        "mass": 20,
+        "volume": 10,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "hyperdriveClass",
+            "op": "add",
+            "value": 1.0
+          },
+          {
+            "stat": "hyperdriveMassLimit",
+            "op": "add",
+            "value": 330
+          }
+        ]
+      }
+    },
+    {
+      "id": "hyperdrive_m_c09",
+      "name": "Class 0.9 Hyperdrive M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 20,
+      "volume": 10,
+      "basePrice": 3000,
+      "vendors": ["corellia", "kuat"],
+      "defaultStats": {
+        "family": "hyperdrive",
+        "slotKind": "hyperdrive",
+        "size": "M",
+        "tier": 1,
+        "pg": 18,
+        "cpu": 12,
+        "heat": 0,
+        "mass": 20,
+        "volume": 10,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "hyperdriveClass",
+            "op": "add",
+            "value": 0.9
+          },
+          {
+            "stat": "hyperdriveMassLimit",
+            "op": "add",
+            "value": 330
+          }
+        ]
+      }
+    },
+    {
+      "id": "life_support_s",
+      "name": "Life Support S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 4,
+      "volume": 2,
+      "basePrice": 600,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "life_support",
+        "slotKind": "life_support",
+        "size": "S",
+        "tier": 1,
+        "pg": 5,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 4,
+        "volume": 2,
+        "signature": 0,
+        "effects": []
+      }
+    },
+    {
+      "id": "life_support_m",
+      "name": "Life Support M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 8,
+      "volume": 4,
+      "basePrice": 900,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "life_support",
+        "slotKind": "life_support",
+        "size": "M",
+        "tier": 1,
+        "pg": 6,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 8,
+        "volume": 4,
+        "signature": 0,
+        "effects": []
+      }
+    },
+    {
+      "id": "nav_computer_s",
+      "name": "Nav Computer S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 4,
+      "volume": 2,
+      "basePrice": 800,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "nav",
+        "slotKind": "nav",
+        "size": "S",
+        "tier": 1,
+        "pg": 3,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 4,
+        "volume": 2,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "cpuCapacity",
+            "op": "add",
+            "value": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "nav_computer_m",
+      "name": "Nav Computer M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 8,
+      "volume": 4,
+      "basePrice": 1400,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "nav",
+        "slotKind": "nav",
+        "size": "M",
+        "tier": 1,
+        "pg": 4,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 8,
+        "volume": 4,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "cpuCapacity",
+            "op": "add",
+            "value": 80
+          }
+        ]
+      }
+    },
+    {
+      "id": "sensor_s_t1",
+      "name": "Sensor Suite S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 5,
+      "volume": 3,
+      "basePrice": 1200,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "sensors",
+        "slotKind": "sensor",
+        "size": "S",
+        "tier": 1,
+        "pg": 8,
+        "cpu": 12,
+        "heat": 2,
+        "mass": 5,
+        "volume": 3,
+        "signature": 5,
+        "effects": [
+          {
+            "stat": "sensorStrength",
+            "op": "add",
+            "value": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "shield_gen_s_t1",
+      "name": "Shield Generator S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 10,
+      "volume": 5,
+      "basePrice": 2000,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "shields",
+        "slotKind": "shield",
+        "size": "S",
+        "tier": 1,
+        "pg": 20,
+        "cpu": 10,
+        "heat": 8,
+        "mass": 10,
+        "volume": 5,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "shieldHp",
+            "op": "add",
+            "value": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "shield_gen_m_t1",
+      "name": "Shield Generator M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 22,
+      "volume": 10,
+      "basePrice": 4500,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "shields",
+        "slotKind": "shield",
+        "size": "M",
+        "tier": 1,
+        "pg": 40,
+        "cpu": 20,
+        "heat": 14,
+        "mass": 22,
+        "volume": 10,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "shieldHp",
+            "op": "add",
+            "value": 120
+          }
+        ]
+      }
+    },
+    {
+      "id": "laser_s_t1",
+      "name": "Laser Cannon S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 6,
+      "volume": 3,
+      "basePrice": 1100,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "weapon",
+        "slotKind": "weapon",
+        "size": "S",
+        "tier": 1,
+        "pg": 15,
+        "cpu": 8,
+        "heat": 12,
+        "mass": 6,
+        "volume": 3,
+        "signature": 10,
+        "effects": [
+          {
+            "stat": "attack",
+            "op": "add",
+            "value": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "laser_m_t1",
+      "name": "Laser Cannon M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 12,
+      "volume": 6,
+      "basePrice": 2600,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "weapon",
+        "slotKind": "weapon",
+        "size": "M",
+        "tier": 1,
+        "pg": 30,
+        "cpu": 14,
+        "heat": 20,
+        "mass": 12,
+        "volume": 6,
+        "signature": 18,
+        "effects": [
+          {
+            "stat": "attack",
+            "op": "add",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "signature_dampener_s",
+      "name": "Signature Dampener S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 4,
+      "volume": 2,
+      "basePrice": 2200,
+      "vendors": ["nar-shaddaa", "kuat", "coruscant"],
+      "defaultStats": {
+        "family": "ecm",
+        "slotKind": "utility",
+        "size": "S",
+        "tier": 1,
+        "pg": 10,
+        "cpu": 14,
+        "heat": 4,
+        "mass": 4,
+        "volume": 2,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "signature",
+            "op": "pct",
+            "value": -0.2,
+            "group": "sig_damp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tractor_beam_s",
+      "name": "Tractor Beam S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 10,
+      "volume": 4,
+      "basePrice": 2800,
+      "vendors": ["ord-mantell", "tatooine", "nar-shaddaa"],
+      "defaultStats": {
+        "family": "salvage",
+        "slotKind": "utility",
+        "size": "S",
+        "tier": 1,
+        "pg": 20,
+        "cpu": 15,
+        "heat": 6,
+        "mass": 10,
+        "volume": 4,
+        "signature": 8,
+        "effects": [
+          {
+            "stat": "salvageYield",
+            "op": "add",
+            "value": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "cargo_expander_s",
+      "name": "Cargo Expander S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 6,
+      "volume": 12,
+      "basePrice": 1000,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "cargo",
+        "slotKind": "internal",
+        "size": "S",
+        "tier": 1,
+        "pg": 2,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 6,
+        "volume": 12,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "cargoMass",
+            "op": "add",
+            "value": 40
+          },
+          {
+            "stat": "cargoVolume",
+            "op": "add",
+            "value": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "cargo_expander_m",
+      "name": "Cargo Expander M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 12,
+      "volume": 25,
+      "basePrice": 2200,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "cargo",
+        "slotKind": "internal",
+        "size": "M",
+        "tier": 1,
+        "pg": 4,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 12,
+        "volume": 25,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "cargoMass",
+            "op": "add",
+            "value": 100
+          },
+          {
+            "stat": "cargoVolume",
+            "op": "add",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "fuel_tank_s",
+      "name": "Auxiliary Fuel Tank S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 8,
+      "volume": 8,
+      "basePrice": 700,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "fuel",
+        "slotKind": "internal",
+        "size": "S",
+        "tier": 1,
+        "pg": 0,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 8,
+        "volume": 8,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "fuelCapacity",
+            "op": "add",
+            "value": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "fuel_tank_m",
+      "name": "Auxiliary Fuel Tank M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 16,
+      "volume": 16,
+      "basePrice": 1500,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "fuel",
+        "slotKind": "internal",
+        "size": "M",
+        "tier": 1,
+        "pg": 0,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 16,
+        "volume": 16,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "fuelCapacity",
+            "op": "add",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "hazard_bay_m",
+      "name": "Hazard-Rated Bay M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 14,
+      "volume": 15,
+      "basePrice": 3500,
+      "vendors": ["corellia", "kuat"],
+      "defaultStats": {
+        "family": "cargo",
+        "slotKind": "internal",
+        "size": "M",
+        "tier": 1,
+        "pg": 5,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 14,
+        "volume": 15,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "hazardRated",
+            "op": "add",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "shield_booster_s",
+      "name": "Shield Booster S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 6,
+      "volume": 5,
+      "basePrice": 1800,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "shields",
+        "slotKind": "internal",
+        "size": "S",
+        "tier": 1,
+        "pg": 12,
+        "cpu": 6,
+        "heat": 6,
+        "mass": 6,
+        "volume": 5,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "shieldHp",
+            "op": "pct",
+            "value": 0.2,
+            "group": "shield_boost"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cooling_unit_s",
+      "name": "Cooling Unit S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 5,
+      "volume": 4,
+      "basePrice": 900,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "thermal",
+        "slotKind": "internal",
+        "size": "S",
+        "tier": 1,
+        "pg": 8,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 5,
+        "volume": 4,
+        "signature": 0,
+        "effects": [
+          {
+            "stat": "thermalCapacity",
+            "op": "add",
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "armor_plate_s",
+      "name": "Armor Plating S",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 15,
+      "volume": 0,
+      "basePrice": 1300,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "armor",
+        "slotKind": "external",
+        "size": "S",
+        "tier": 1,
+        "pg": 0,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 15,
+        "volume": 0,
+        "signature": 5,
+        "effects": [
+          {
+            "stat": "armor",
+            "op": "add",
+            "value": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "armor_plate_m",
+      "name": "Armor Plating M",
+      "kind": "unique",
+      "statSchema": "module",
+      "mass": 35,
+      "volume": 0,
+      "basePrice": 2800,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine", "nar-shaddaa", "coruscant"],
+      "defaultStats": {
+        "family": "armor",
+        "slotKind": "external",
+        "size": "M",
+        "tier": 1,
+        "pg": 0,
+        "cpu": 0,
+        "heat": 0,
+        "mass": 35,
+        "volume": 0,
+        "signature": 10,
+        "effects": [
+          {
+            "stat": "armor",
+            "op": "add",
+            "value": 110
+          }
+        ]
       }
     }
   ]

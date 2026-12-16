@@ -32,6 +32,16 @@ export const commandSchemas = {
     quantity: z.number().int().positive().max(10_000).default(1),
     to: destinationSchema.optional(),
   }),
+  'ship.fit': z.object({
+    shipId: z.number().int().positive(),
+    assetId: z.number().int().positive(),
+    slotId: z.string().min(1),
+  }),
+  'ship.unfit': z.object({
+    shipId: z.number().int().positive(),
+    slotId: z.string().min(1),
+    to: destinationSchema.optional(),
+  }),
   'ship.repair': z.object({}),
   'ship.insure': z.object({}),
   'contract.create': z.object({

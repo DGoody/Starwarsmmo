@@ -423,7 +423,7 @@ describe('consequence ladder', () => {
     await w.cmd(act(thief), 'salvage.cancel', {});
     const partial = (
       await w.db.query(
-        `SELECT type_id, quantity FROM assets WHERE owner_id=$1 AND location_type='warehouse' ORDER BY type_id`,
+        `SELECT type_id, quantity FROM assets WHERE owner_id=$1 AND location_type='warehouse' AND kind='stack' ORDER BY type_id`,
         [thief.characterId],
       )
     ).rows;

@@ -6,9 +6,9 @@ import {
   type Combatant,
   type ContestResult,
   type Security,
-  type ShipStats,
 } from '@swmmo/shared';
 import { createAsset } from './assets';
+import { loadShipFit } from './fitting';
 import { applyAmbush } from './consequences';
 import type { Tx } from './db';
 import type { GameEvent } from './events';
@@ -69,13 +69,11 @@ export const piracyHook: ArrivalHook = async (tx, info, ctx): Promise<GameEvent[
   if (createRng(seed).next() >= chance) return [];
   const sec = info.worstSecurity === 'lawless' ? 'lawless' : 'contested';
   const ship = (
-    await tx.query<{ stats: ShipStats; condition: number }>(
-      'SELECT stats, condition FROM assets WHERE id=$1',
-      [info.shipId],
-    )
+    await tx.query<{ condition: number }>('SELECT condition FROM assets WHERE id=$1', [info.shipId])
   ).rows[0]!;
+  const fitStats = (await loadShipFit(tx, info.shipId)).result.ship;
   const attacker = b.pirateStats[sec];
-  const defender = withCondition(ship.stats.combat, ship.condition);
+  const defender = withCondition(fitStats.combat, ship.condition);
   const result = resolveContest(attacker, defender, seed);
   const outcome = ambushOutcome(result);
   const events: GameEvent[] = [];

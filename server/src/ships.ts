@@ -1,4 +1,4 @@
-import { statSchemas, type ShipStats } from '@swmmo/shared';
+import { loadShipFit } from './fitting';
 import { accessibleLocation } from './access';
 import { createAsset, ownedAssets, typeInfo, type AssetRow } from './assets';
 import type { Tx, Db } from './db';
@@ -26,7 +26,27 @@ export async function createShip(
   await tx.query('INSERT INTO ships (asset_id, class_id, fuel) VALUES ($1,$2,$3)', [
     id,
     classId,
-    cls.stats.fuelCapacity,
+    0,
+  ]);
+  // The hull is sold with its stock fit of tier-1 modules (plan 3B.14).
+  for (const [slotId, moduleId] of Object.entries(cls.stockFit)) {
+    const mid = await createAsset(
+      tx,
+      defs,
+      { typeId: moduleId, provenance: { stockFit: classId } },
+      { ownerType: 'character', ownerId: characterId, locType: 'ship_slot', locId: id },
+      reason,
+    );
+    await tx.query('INSERT INTO ship_fittings (ship_id, slot_id, module_id) VALUES ($1,$2,$3)', [
+      id,
+      slotId,
+      mid,
+    ]);
+  }
+  const fit = await loadShipFit(tx, id);
+  await tx.query('UPDATE ships SET fuel=$2 WHERE asset_id=$1', [
+    id,
+    fit.result.derived.fuelCapacity,
   ]);
   return id;
 }
@@ -110,13 +130,13 @@ export async function inventoryView(
     const t = typeInfo(defs, r.type_id);
     if (t.isShip) {
       const st = shipState.get(r.id);
-      const stats = statSchemas.ship.parse(r.stats) as ShipStats;
+      const fit = await loadShipFit(db, r.id);
       out.ships.push({
         id: r.id,
         classId: r.type_id,
         name: defs.ships.get(r.type_id)?.name ?? r.type_id,
         fuel: Number(st?.fuel ?? 0),
-        fuelCapacity: stats.fuelCapacity,
+        fuelCapacity: fit.result.derived.fuelCapacity,
         status: st?.status ?? 'ready',
         locType: r.location_type,
         locId: r.location_id,

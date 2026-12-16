@@ -1,3 +1,4 @@
+import { loadShipFit } from './fitting';
 import type { CharacterView, ShipView } from '@swmmo/shared';
 import type { Db, Tx } from './db';
 
@@ -28,14 +29,6 @@ export async function getCharacterView(
 interface ShipRow {
   id: number;
   type_id: string;
-  stats: {
-    fuelCapacity: number;
-    burnRate: number;
-    hyperdriveClass: number;
-    cargoMass: number;
-    cargoVolume: number;
-    hazardRated: boolean;
-  };
   fuel: string;
   status: ShipView['status'];
   location_type: string;
@@ -46,26 +39,27 @@ interface ShipRow {
 export async function getShipView(db: Db | Tx, shipId: number | null): Promise<ShipView | null> {
   if (shipId === null) return null;
   const r = await db.query<ShipRow>(
-    `SELECT a.id, a.type_id, a.stats, a.location_type, a.location_id, s.fuel, s.status,
+    `SELECT a.id, a.type_id, a.location_type, a.location_id, s.fuel, s.status,
             (SELECT data->>'name' FROM content_versions c WHERE c.kind='ship' AND c.id=a.type_id AND c.version=a.type_version) AS name
        FROM assets a JOIN ships s ON s.asset_id = a.id WHERE a.id=$1`,
     [shipId],
   );
   const x = r.rows[0];
   if (!x) return null;
+  const stats = (await loadShipFit(db, x.id)).result.ship;
   return {
     id: x.id,
     classId: x.type_id,
     name: x.name ?? x.type_id,
     fuel: Number(x.fuel),
-    fuelCapacity: x.stats.fuelCapacity,
-    burnRate: x.stats.burnRate,
-    hyperdriveClass: x.stats.hyperdriveClass,
-    cargoMass: x.stats.cargoMass,
-    cargoVolume: x.stats.cargoVolume,
+    fuelCapacity: stats.fuelCapacity,
+    burnRate: stats.burnRate,
+    hyperdriveClass: stats.hyperdriveClass,
+    cargoMass: stats.cargoMass,
+    cargoVolume: stats.cargoVolume,
     status: x.status,
     planetId: x.location_type === 'dock' ? x.location_id : null,
-    hazardRated: x.stats.hazardRated,
+    hazardRated: stats.hazardRated,
   };
 }
 

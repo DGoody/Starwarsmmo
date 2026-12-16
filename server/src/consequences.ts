@@ -106,6 +106,7 @@ export async function applyAmbush(
     ]);
     if (destroyed) {
       lostCargo = await lose(1, `Wreckage of a destroyed ${cls.name}`);
+      lostCargo += await scatterModules(tx, ctx, p, `Components from a destroyed ${cls.name}`);
       await destroyAsset(tx, p.shipId, 1, 'ambush.ship_destroyed');
       events.push(
         ...(await payInsurance(
@@ -138,6 +139,21 @@ export async function applyAmbush(
         p.seed + ':cargo',
         'ambush.cargo_loss',
       );
+      // Fitted modules each survive into the hulk (or not); the hull is recovered stripped of the rest.
+      await sweepInto(
+        tx,
+        ctx.defs,
+        { locType: 'ship_slot', locId: p.shipId },
+        wreckId,
+        0.5,
+        p.seed + ':fit',
+        'ambush.module_loss',
+      );
+      const rest = await tx.query<{ id: number }>(
+        `SELECT id FROM assets WHERE location_type='ship_slot' AND location_id=$1`,
+        [p.shipId],
+      );
+      for (const m of rest.rows) await destroyAsset(tx, Number(m.id), 1, 'ambush.module_loss');
       await tx.query(`UPDATE ships SET status='disabled' WHERE asset_id=$1`, [p.shipId]);
       await moveAsset(tx, ctx.defs, p.shipId, 1, wreckWhere(wreckId), 'ambush.ship_wrecked', {
         transfer: true,
@@ -163,6 +179,33 @@ export async function applyAmbush(
     }),
   );
   return events;
+}
+
+/** Destroyed ship: each fitted module independently survives into debris or is lost with the hull. */
+async function scatterModules(
+  tx: Tx,
+  ctx: GameContext,
+  p: { planetId: number; characterId: number; shipId: number; seed: string; at: Date },
+  label: string,
+): Promise<number> {
+  const id = await createWreck(tx, ctx, p.at, {
+    kind: 'debris',
+    planetId: p.planetId,
+    label,
+    priorityCharacterId: p.characterId,
+    seed: p.seed + ':modules',
+  });
+  const n = await sweepInto(
+    tx,
+    ctx.defs,
+    { locType: 'ship_slot', locId: p.shipId },
+    id,
+    ctx.defs.balance.shipDestroyChance,
+    p.seed + ':fit',
+    'ambush.module_loss',
+  );
+  if (n === 0) await tx.query('DELETE FROM wrecks WHERE id=$1', [id]);
+  return n;
 }
 
 async function injure(tx: Tx, characterId: number, at: Date, seconds: number) {

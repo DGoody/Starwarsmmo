@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { CharacterView, GalaxyData } from '@swmmo/shared';
   import { api, type Catalog, type InventoryView } from './api';
+  import FittingPanel from './FittingPanel.svelte';
 
   let {
     galaxy,
@@ -105,6 +106,8 @@
     {:else}<p class="dim">No ship.</p>{/if}
     {#if error}<p class="err">{error}</p>{/if}
   </section>
+
+  <FittingPanel {character} {inv} {refreshKey} {onCharacter} onChanged={reload} />
 
   <section class="panel">
     <h2>Cargo & gear</h2>
