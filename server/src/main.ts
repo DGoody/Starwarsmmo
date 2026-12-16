@@ -3,6 +3,7 @@ import { createPool } from './db';
 import { migrate } from './migrate';
 import { loadContent } from './content';
 import { loadGalaxy } from './galaxy';
+import { loadDefs } from './defs';
 import { Hub } from './events';
 import { Scheduler } from './jobs';
 import { jobHandlers, scheduleReconcile } from './commands';
@@ -21,6 +22,7 @@ const ctx: GameContext = {
   db,
   config,
   galaxy: await loadGalaxy(db),
+  defs: await loadDefs(db),
   bus: hub,
   now: () => new Date(),
 };

@@ -9,6 +9,7 @@ import type { CommandType, ServerEvent } from '@swmmo/shared';
 import { authenticate, createSession, hashIp, hashPassword, verifyPassword } from './auth';
 import { getCharacterView, listCharacterViews } from './characters';
 import { RateLimiter } from './ratelimit';
+import { inventoryView } from './ships';
 import { commands } from './commands';
 import { CommandError, runCommand, type GameContext } from './pipeline';
 import type { Hub } from './events';
@@ -152,6 +153,32 @@ export function buildApp(ctx: GameContext, hub: Hub, opts: AppOptions = {}): Fas
       characters: await listCharacterViews(db, a.accountId),
       serverTime: ctx.now().toISOString(),
     };
+  });
+
+  // What NPC vendors and shipyards sell (public game data; the client filters by planet).
+  app.get('/api/catalog', async () => ({
+    items: [...ctx.defs.items.values()]
+      .filter((i) => i.basePrice !== undefined && i.vendors.length > 0)
+      .map((i) => ({
+        id: i.id,
+        name: i.name,
+        price: i.basePrice!,
+        vendors: i.vendors,
+        hazard: i.hazard ?? null,
+        contraband: i.contraband ?? false,
+        mass: i.mass,
+      })),
+    ships: [...ctx.defs.ships.values()]
+      .filter((x) => !x.starter)
+      .map((x) => ({ id: x.id, name: x.name, price: x.price, soldAt: x.soldAt, stats: x.stats })),
+    refuelPricePerUnit: ctx.defs.balance.refuelPricePerUnit,
+    vendorSellRatio: ctx.defs.balance.vendorSellRatio,
+  }));
+
+  app.get('/api/inventory', async (req) => {
+    const a = await requireAuth(req.headers);
+    if (!a.characterId) throw new CommandError('no_character', 'create a character first', 409);
+    return inventoryView(db, ctx.defs, a.characterId);
   });
 
   app.post<{ Body: { type: CommandType; payload: unknown } }>('/api/command', async (req) => {

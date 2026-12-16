@@ -21,6 +21,8 @@ export class InsufficientFundsError extends LedgerError {
 
 export const SYS_MINT = 'sys:mint';
 export const SYS_FEES = 'sys:fees';
+/** Where destroyed/consumed assets go, so conservation always balances. */
+export const SYS_VOID = 'sys:void';
 export const charAccount = (id: number) => `char:${id}`;
 
 export async function postLedger(
@@ -98,6 +100,23 @@ export async function verifyLedger(db: Db | Tx): Promise<LedgerReport> {
   );
   for (const r of drift.rows)
     problems.push(`char ${r.id}: cached ${r.credits} != ledger ${r.ledger}`);
+  // The assets table must agree with the item ledger, position by position.
+  const assetDrift = await db.query(
+    `WITH l AS (
+       SELECT account, asset, SUM(delta)::bigint AS s FROM ledger
+        WHERE asset <> 'credits' AND account NOT LIKE 'sys:%' GROUP BY account, asset HAVING SUM(delta) <> 0),
+     a AS (
+       SELECT owner_type || ':' || owner_id || '@' || location_type || ':' || location_id AS account,
+              CASE kind WHEN 'stack' THEN 'item:' || type_id || ':' || attrs_hash ELSE 'unique:' || id END AS asset,
+              quantity AS s
+         FROM assets)
+     SELECT COALESCE(l.account, a.account) AS account, COALESCE(l.asset, a.asset) AS asset,
+            COALESCE(l.s, 0) AS ledger, COALESCE(a.s, 0) AS assets
+       FROM l FULL JOIN a ON l.account = a.account AND l.asset = a.asset
+      WHERE COALESCE(l.s, 0) <> COALESCE(a.s, 0)`,
+  );
+  for (const r of assetDrift.rows)
+    problems.push(`${r.asset} at ${r.account}: ledger ${r.ledger} != assets ${r.assets}`);
   return { ok: problems.length === 0, problems };
 }
 

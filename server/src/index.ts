@@ -11,3 +11,8 @@ export * from './commands';
 export * from './characters';
 export * from './auth';
 export * from './app';
+export * from './defs';
+export * from './assets';
+export * from './ships';
+export * from './versions';
+export * from './hooks';

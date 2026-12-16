@@ -4,7 +4,7 @@ Deterministic: same inputs -> same output. Run fetch_wiki.py first to refresh th
 import json, math, re, sys
 from collections import defaultdict
 from parse import clean, field, infobox, link_names, first_link, grid
-from curated import SYSTEMS, ROUTES, PLAYABLE
+from curated import SYSTEMS, ROUTES, PLAYABLE, SECURITY
 
 RAW = lambda n: json.load(open(f"raw/{n}.json"))
 SYS, PL, RT = RAW("systems"), RAW("planets"), RAW("routes")
@@ -87,7 +87,8 @@ for slug, page, disp, pls in SYSTEMS:
     sectors = [x for x in (disp_links(field(p0, "sector")) + disp_links(field(ib, "sector"))) if not re.search(r"oversector|freestanding|subsector", x, re.I)]
     sector = sectors[0] if sectors else None
     if sector and not re.search(r"sector$|Reach$|Space$|Centrality$", sector): sector += " sector"
-    sysinfo[slug] = dict(slug=slug, name=disp if disp.endswith("'Toub") else disp, grid=g, region=region, sector=sector)
+    sec = next(k for k, v in SECURITY.items() if slug in v)
+    sysinfo[slug] = dict(slug=slug, name=disp, grid=g, region=region, sector=sector, security=sec)
     cells[g].append(slug)
     for k in {page.replace(" system",""), disp, *[p[0] for p in pls], *[p[1] for p in pls]}: name_to_slug[k.lower()] = slug
 

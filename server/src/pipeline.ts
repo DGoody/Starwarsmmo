@@ -5,7 +5,9 @@ import {
   type CommandType,
   type GalaxyData,
 } from '@swmmo/shared';
+import { AssetError } from './assets';
 import type { Config } from './config';
+import type { Defs } from './defs';
 import { withTx, type Db, type Tx } from './db';
 import type { EventBus, GameEvent } from './events';
 import { LedgerError } from './ledger';
@@ -32,6 +34,7 @@ export interface GameContext {
   db: Db;
   config: Config;
   galaxy: GalaxyData;
+  defs: Defs;
   bus: EventBus;
   now: () => Date;
 }
@@ -93,6 +96,7 @@ export async function runCommand<T extends CommandType>(
     });
   } catch (err) {
     if (err instanceof LedgerError) throw new CommandError('ledger', err.message, 409);
+    if (err instanceof AssetError) throw new CommandError(err.code, err.message, 409);
     throw err;
   }
   ctx.bus.emit(out.events ?? []);

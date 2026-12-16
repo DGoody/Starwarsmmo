@@ -1,0 +1,164 @@
+{
+  "items": [
+    {
+      "id": "scrap_metal",
+      "name": "Scrap Metal",
+      "kind": "stack",
+      "mass": 2,
+      "volume": 1,
+      "basePrice": 8,
+      "vendors": ["corellia", "kuat", "ord-mantell", "nar-shaddaa", "tatooine", "geonosis"]
+    },
+    {
+      "id": "ration_pack",
+      "name": "Ration Pack",
+      "kind": "stack",
+      "mass": 0.5,
+      "volume": 0.5,
+      "basePrice": 6,
+      "vendors": [
+        "corellia",
+        "coruscant",
+        "alderaan",
+        "kuat",
+        "ord-mantell",
+        "nar-shaddaa",
+        "tatooine",
+        "kashyyyk",
+        "mon-cala",
+        "yavin-4",
+        "nal-hutta",
+        "kessel",
+        "geonosis"
+      ]
+    },
+    {
+      "id": "medpac",
+      "name": "Medpac",
+      "kind": "stack",
+      "mass": 0.3,
+      "volume": 0.3,
+      "basePrice": 45,
+      "vendors": ["corellia", "coruscant", "alderaan", "kuat", "ord-mantell", "mon-cala", "yavin-4"]
+    },
+    {
+      "id": "coolant",
+      "name": "Coolant Drum",
+      "kind": "stack",
+      "mass": 3,
+      "volume": 2,
+      "hazard": "chemical",
+      "basePrice": 30,
+      "vendors": ["corellia", "kuat", "ord-mantell"]
+    },
+    {
+      "id": "glitterstim",
+      "name": "Glitterstim Spice",
+      "kind": "stack",
+      "mass": 0.2,
+      "volume": 0.2,
+      "contraband": true,
+      "basePrice": 160,
+      "vendors": ["kessel", "nal-hutta", "nar-shaddaa"]
+    },
+
+    {
+      "id": "blaster_pistol",
+      "name": "Holdout Blaster",
+      "kind": "unique",
+      "statSchema": "weapon",
+      "mass": 1,
+      "volume": 1,
+      "basePrice": 350,
+      "vendors": ["corellia", "ord-mantell", "nar-shaddaa", "tatooine", "kessel"],
+      "defaultStats": {
+        "damage": 120,
+        "rateOfFire": 300,
+        "heatEfficiency": 400,
+        "range": 150,
+        "powerDraw": 20,
+        "weight": 1
+      }
+    },
+    {
+      "id": "flak_vest",
+      "name": "Flak Vest",
+      "kind": "unique",
+      "statSchema": "armor",
+      "mass": 4,
+      "volume": 3,
+      "basePrice": 400,
+      "vendors": ["corellia", "coruscant", "ord-mantell", "nar-shaddaa", "kuat"],
+      "defaultStats": {
+        "resist": { "kinetic": 200, "energy": 120, "heat": 80 },
+        "weight": 4,
+        "mobilityPenalty": 50
+      }
+    },
+    {
+      "id": "cargo_pod",
+      "name": "Cargo Pod",
+      "kind": "unique",
+      "statSchema": "container",
+      "mass": 5,
+      "volume": 10,
+      "basePrice": 600,
+      "vendors": ["corellia", "kuat", "ord-mantell", "tatooine"],
+      "defaultStats": { "massCap": 100, "volumeCap": 100, "hazardRated": false }
+    },
+    {
+      "id": "hazmat_canister",
+      "name": "Rated Hazmat Canister",
+      "kind": "unique",
+      "statSchema": "container",
+      "mass": 8,
+      "volume": 8,
+      "basePrice": 1400,
+      "vendors": ["corellia", "kuat", "ord-mantell"],
+      "defaultStats": { "massCap": 40, "volumeCap": 40, "hazardRated": true }
+    },
+    {
+      "id": "salvage_rig",
+      "name": "Salvage Cutting Rig",
+      "kind": "unique",
+      "statSchema": "tool",
+      "mass": 12,
+      "volume": 10,
+      "basePrice": 2200,
+      "vendors": ["corellia", "kuat", "ord-mantell", "geonosis", "tatooine"],
+      "defaultStats": { "kind": "salvage", "quality": 300, "wearPerUse": 20 }
+    },
+    {
+      "id": "scanner_mk1",
+      "name": "Wide-Band Scanner",
+      "kind": "unique",
+      "statSchema": "tool",
+      "mass": 6,
+      "volume": 4,
+      "basePrice": 1800,
+      "vendors": ["corellia", "kuat", "ord-mantell", "nar-shaddaa"],
+      "defaultStats": { "kind": "scanner", "quality": 300, "wearPerUse": 10 }
+    },
+    {
+      "id": "comm_unit",
+      "name": "Standard Comm Unit",
+      "kind": "unique",
+      "statSchema": "tool",
+      "mass": 0.2,
+      "volume": 0.1,
+      "soulbound": true,
+      "defaultStats": { "kind": "comm", "quality": 100, "wearPerUse": 0 }
+    },
+    {
+      "id": "shield_gen_mk1",
+      "name": "Shield Generator Mk I",
+      "kind": "unique",
+      "statSchema": "shipComponent",
+      "mass": 20,
+      "volume": 12,
+      "basePrice": 3500,
+      "vendors": ["kuat", "corellia"],
+      "defaultStats": { "slot": "shield", "quality": 300, "powerDraw": 30, "mass": 20 }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "ships": [
+    {
+      "id": "courier_mk1",
+      "name": "Dart-class Courier",
+      "price": 0,
+      "starter": true,
+      "soldAt": [],
+      "stats": {
+        "hullClass": "light",
+        "cargoMass": 120,
+        "cargoVolume": 120,
+        "fuelCapacity": 150,
+        "burnRate": 1,
+        "sublightSpeed": 100,
+        "hyperdriveClass": 1.0,
+        "crewSlots": 1,
+        "hardpoints": 1,
+        "componentSlots": 3,
+        "hazardRated": false,
+        "combat": {
+          "attack": 60,
+          "defense": 60,
+          "evasion": 120,
+          "hull": 300
+        }
+      }
+    },
+    {
+      "id": "light_freighter",
+      "name": "Wayfarer Light Freighter",
+      "price": 18000,
+      "soldAt": ["corellia", "kuat", "ord-mantell", "tatooine"],
+      "stats": {
+        "hullClass": "medium",
+        "cargoMass": 600,
+        "cargoVolume": 600,
+        "fuelCapacity": 300,
+        "burnRate": 1.2,
+        "sublightSpeed": 90,
+        "hyperdriveClass": 1.0,
+        "crewSlots": 1,
+        "hardpoints": 2,
+        "componentSlots": 5,
+        "hazardRated": false,
+        "combat": {
+          "attack": 100,
+          "defense": 140,
+          "evasion": 70,
+          "hull": 700
+        }
+      }
+    },
+    {
+      "id": "hazmat_hauler",
+      "name": "Cinder-class Hazmat Hauler",
+      "price": 26000,
+      "soldAt": ["corellia", "kuat"],
+      "stats": {
+        "hullClass": "medium",
+        "cargoMass": 500,
+        "cargoVolume": 500,
+        "fuelCapacity": 300,
+        "burnRate": 1.5,
+        "sublightSpeed": 80,
+        "hyperdriveClass": 0.9,
+        "crewSlots": 1,
+        "hardpoints": 1,
+        "componentSlots": 5,
+        "hazardRated": true,
+        "combat": {
+          "attack": 60,
+          "defense": 160,
+          "evasion": 50,
+          "hull": 800
+        }
+      }
+    },
+    {
+      "id": "interceptor_mk1",
+      "name": "Shrike Interceptor",
+      "price": 32000,
+      "soldAt": ["kuat", "nar-shaddaa"],
+      "stats": {
+        "hullClass": "light",
+        "cargoMass": 80,
+        "cargoVolume": 80,
+        "fuelCapacity": 200,
+        "burnRate": 1.5,
+        "sublightSpeed": 160,
+        "hyperdriveClass": 1.6,
+        "crewSlots": 1,
+        "hardpoints": 3,
+        "componentSlots": 4,
+        "hazardRated": false,
+        "combat": {
+          "attack": 180,
+          "defense": 90,
+          "evasion": 200,
+          "hull": 400
+        }
+      }
+    }
+  ]
+}

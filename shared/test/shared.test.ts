@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, planTravel, type GalaxyData } from '../src';
+import { createRng, fuelCost, planTravel, tripSeconds, type GalaxyData } from '../src';
 
 describe('rng', () => {
   it('is deterministic for a seed and differs across seeds', () => {
@@ -24,6 +24,7 @@ describe('planTravel', () => {
       region: null,
       sector: null,
       grid: null,
+      security: 'regulated' as const,
     })),
     lanes: [
       { a: 1, b: 2, seconds: 100, route: null, inferred: false },
@@ -56,5 +57,14 @@ describe('planTravel', () => {
   it('returns null for same planet or disconnected systems', () => {
     expect(planTravel(galaxy, 1, 1)).toBeNull();
     expect(planTravel(galaxy, 1, 4)).toBeNull();
+  });
+});
+
+describe('travel formulas', () => {
+  it('fuel scales with route time and burn rate; hyperdrive class shortens trips', () => {
+    expect(fuelCost(1000, 4)).toBe(40);
+    expect(fuelCost(1, 4)).toBe(1);
+    expect(tripSeconds(1000, 2, 1)).toBe(500);
+    expect(tripSeconds(1000, 1, 10)).toBe(100);
   });
 });

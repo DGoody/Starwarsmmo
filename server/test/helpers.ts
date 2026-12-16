@@ -1,5 +1,6 @@
 import { createPool, type Db } from '../src/db';
 import { loadGalaxy } from '../src/galaxy';
+import { loadDefs } from '../src/defs';
 import { Hub, type GameEvent } from '../src/events';
 import { Scheduler } from '../src/jobs';
 import { commands, jobHandlers } from '../src/commands';
@@ -27,7 +28,7 @@ export async function makeWorld(timeScale = 1): Promise<World> {
   // Test-only reset. The ledger's truncate guard is disabled just for the duration.
   await db.query('ALTER TABLE ledger DISABLE TRIGGER ledger_no_truncate');
   await db.query(
-    'TRUNCATE accounts, sessions, characters, jobs, command_log, ledger RESTART IDENTITY CASCADE',
+    'TRUNCATE accounts, sessions, characters, assets, ships, jobs, command_log, ledger RESTART IDENTITY CASCADE',
   );
   await db.query('ALTER TABLE ledger ENABLE TRIGGER ledger_no_truncate');
 
@@ -43,6 +44,7 @@ export async function makeWorld(timeScale = 1): Promise<World> {
     db,
     config: { databaseUrl: '', port: 0, timeScale, sessionTtlDays: 1, maintenance: false },
     galaxy: await loadGalaxy(db),
+    defs: await loadDefs(db),
     bus: hub,
     now: () => new Date(clock.t),
   };

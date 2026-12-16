@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { z } from 'zod';
+import { SECURITY_LEVELS } from '@swmmo/shared';
 import { withTx, type Db } from './db';
 
 export const CONTENT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../content');
@@ -17,6 +18,7 @@ const galaxySchema = z
         y: z.number().int(),
         region: z.string().min(1).optional(),
         sector: z.string().min(1).optional(),
+        security: z.enum(SECURITY_LEVELS).default('regulated'),
         grid: z
           .string()
           .regex(/^[A-Z]-\d{1,2}$/)
@@ -152,11 +154,12 @@ async function applyGalaxy(db: Db, g: GalaxyContent) {
     const sysId = new Map<string, number>();
     for (const s of g.systems) {
       const r = await tx.query<{ id: number }>(
-        `INSERT INTO systems (slug, name, x, y, region, sector, grid) VALUES ($1,$2,$3,$4,$5,$6,$7)
+        `INSERT INTO systems (slug, name, x, y, region, sector, grid, security) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
          ON CONFLICT (slug) DO UPDATE SET name=EXCLUDED.name, x=EXCLUDED.x, y=EXCLUDED.y,
-           region=EXCLUDED.region, sector=EXCLUDED.sector, grid=EXCLUDED.grid
+           region=EXCLUDED.region, sector=EXCLUDED.sector, grid=EXCLUDED.grid,
+           security=EXCLUDED.security
          RETURNING id`,
-        [s.slug, s.name, s.x, s.y, s.region ?? null, s.sector ?? null, s.grid ?? null],
+        [s.slug, s.name, s.x, s.y, s.region ?? null, s.sector ?? null, s.grid ?? null, s.security],
       );
       sysId.set(s.slug, r.rows[0]!.id);
     }

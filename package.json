@@ -20,6 +20,7 @@
     "format:check": "prettier --check .",
     "db:migrate": "tsx tools/src/migrate.ts",
     "content:load": "tsx tools/src/load-content.ts",
+    "content:plan": "tsx tools/src/plan-content.ts",
     "db:reset": "tsx tools/src/reset-db.ts",
     "ledger:verify": "tsx tools/src/verify-ledger.ts"
   },

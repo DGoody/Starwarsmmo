@@ -1,7 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { planTravel } from '@swmmo/shared';
-import { withTx } from '../src/db';
-import { charAccount, ledgerBalance, postLedger, SYS_FEES, verifyLedger } from '../src/ledger';
+import { fuelCost, planTravel } from '@swmmo/shared';
+import { ledgerBalance, SYS_FEES, verifyLedger } from '../src/ledger';
 import { makeWorld, type World } from './helpers';
 
 let w: World;
@@ -24,17 +23,19 @@ describe('travel command', () => {
       }
   });
 
-  it('charges the fee via the ledger, schedules a job, and arrives on time', async () => {
+  it('burns fuel (not credits), schedules a job, and arrives on time', async () => {
     const p = await w.newPlayer();
     const actor = { accountId: p.accountId, characterId: p.characterId };
     const started = (await w.cmd(actor, 'travel.start', { planetId: planetId('tatooine') })) as {
       status: string;
       credits: number;
+      ship: { fuel: number; fuelCapacity: number } | null;
       travel: { arrivesAt: string };
     };
     expect(started.status).toBe('traveling');
-    expect(started.credits).toBeLessThan(5000);
-    expect(await ledgerBalance(w.db, SYS_FEES)).toBe(5000 - started.credits);
+    expect(started.credits).toBe(5000); // fuel is the sink now, not a credit fee
+    expect(started.ship!.fuel).toBeLessThan(started.ship!.fuelCapacity);
+    expect(await ledgerBalance(w.db, SYS_FEES)).toBe(0);
 
     const eta = Date.parse(started.travel.arrivesAt) - w.clock.t;
     expect(eta).toBeGreaterThan(0);
@@ -51,6 +52,7 @@ describe('travel command', () => {
       'hello',
       'travel.started',
       'travel.arrived',
+      'inventory.changed',
     ]);
     expect((await verifyLedger(w.db)).ok).toBe(true);
   });
@@ -84,19 +86,13 @@ describe('travel command', () => {
     ).rejects.toMatchObject({ code: 'busy' });
   });
 
-  it('rejects travel the player cannot afford without side effects', async () => {
+  it('rejects travel without enough fuel, with no side effects', async () => {
     const p = await w.newPlayer();
     const actor = { accountId: p.accountId, characterId: p.characterId };
-    // Burn nearly everything into the fee account through the proper path.
-    await withTx(w.db, (tx) =>
-      postLedger(tx, 'test.burn', [
-        { account: charAccount(p.characterId), asset: 'credits', delta: -4999 },
-        { account: SYS_FEES, asset: 'credits', delta: 4999 },
-      ]),
-    );
+    await w.db.query('UPDATE ships SET fuel = 1');
     await expect(
       w.cmd(actor, 'travel.start', { planetId: planetId('tatooine') }),
-    ).rejects.toMatchObject({ code: 'ledger' });
+    ).rejects.toMatchObject({ code: 'no_fuel' });
     expect((await w.db.query('SELECT status FROM characters')).rows[0].status).toBe('idle');
     expect((await w.db.query('SELECT count(*)::int n FROM jobs')).rows[0].n).toBe(0);
   });
@@ -117,5 +113,21 @@ describe('travel command', () => {
     expect(rs.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect((await w.db.query('SELECT count(*)::int n FROM jobs')).rows[0].n).toBe(1);
     expect((await verifyLedger(w.db)).ok).toBe(true);
+  });
+});
+
+describe('fuel', () => {
+  it('every ship class can fly every playable route on one tank', () => {
+    const open = w.ctx.galaxy.planets.filter((p) => p.playable);
+    for (const [id, cls] of w.ctx.defs.ships)
+      for (const a of open)
+        for (const b of open) {
+          if (a.id === b.id) continue;
+          const plan = planTravel(w.ctx.galaxy, a.id, b.id)!;
+          expect(
+            fuelCost(plan.baseSeconds, cls.stats.burnRate),
+            `${id} ${a.slug}->${b.slug}`,
+          ).toBeLessThanOrEqual(cls.stats.fuelCapacity);
+        }
   });
 });

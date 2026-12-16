@@ -59,3 +59,12 @@ ROUTES = ["Corellian Run","Hydian Way","Perlemian Trade Route","Rimma Trade Rout
  "Biox Detour","Bothawui–Druckenwell hyperlane","Fedalle–Kuat hyperlane","Gerrenthum–Eriadu hyperlane","Ison Trade Corridor","Junction-Tierell Loop","Kaaga Run","Karfeddion–Eriadu hyperlane","Kessel Run","Koros Trunk Line","Lipsec Run","Manda Merchant Route","Manda–Mon Gazza hyperlane","Myto's Arrow","Nightroad","Overic Griplink","Pinooran Spur","Quellor Run","Sanity Skip","Secret Phoenix Cell route","Shapani Bypass","Shipwrights' Trace","Stassia Alley","The Crystal Passage","Tosste Spur","Veragi Trade Route","Yavin Bypass"]
 
 PLAYABLE = {"Corellia","Nar Shaddaa","Tatooine","Coruscant","Alderaan","Kuat","Ord Mantell","Nal Hutta","Kessel","Yavin 4","Kashyyyk","Mon Cala","Geonosis"}
+
+# Security rating per system: safe (nothing can be lost), regulated (law enforces), contested, lawless.
+# Our design assignment (not canon): Imperial core worlds are safe; frontier/Hutt/outlaw space is not.
+SECURITY = {
+ "safe": ["coruscant","alderaan","chandrila","brentaal","corulag","kuat","hosnian","duro","corellia","naboo"],
+ "regulated": ["fondor","bothawui","sullust","eriadu","ando","malastare","cato-neimoidia","bespin","anoat","mon-cala","kashyyyk","lothal","ryloth"],
+ "contested": ["yavin","hoth","endor","mandalore","utapau","felucia","bakura","atollon","dantooine","jedha","scarif","geonosis","bright-jewel","tund"],
+ "lawless": ["ytoub","kessel","tatoo","dathomir","atravis","taris","wayland","dagobah","jakku"],
+}

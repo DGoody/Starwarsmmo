@@ -6,6 +6,7 @@
   import CreateCharacter from './CreateCharacter.svelte';
   import GalaxyMap from './GalaxyMap.svelte';
   import CharacterPanel from './CharacterPanel.svelte';
+  import ShipPanel from './ShipPanel.svelte';
 
   let loggedIn = $state(!!getToken());
   let galaxy = $state<GalaxyData | null>(null);
@@ -17,6 +18,7 @@
   let timeScale = $state(1);
   let stop: (() => void) | null = null;
 
+  let refreshKey = $state(0);
   const note = (m: string) =>
     (log = [`${new Date().toLocaleTimeString()}  ${m}`, ...log].slice(0, 8));
 
@@ -31,7 +33,8 @@
       loaded = true;
       stop?.();
       stop = connectEvents((e) => {
-        if (e.type === 'hello') character = e.character;
+        if (e.type === 'inventory.changed') refreshKey++;
+        else if (e.type === 'hello') character = e.character;
         else if (e.type === 'travel.started') ((character = e.character), note('Departed.'));
         else if (e.type === 'travel.arrived')
           ((character = e.character), note(`Arrived at ${e.planetName}.`));
@@ -95,7 +98,10 @@
           onTravel={(id) =>
             api.command('travel.start', { planetId: id }).then((c) => (character = c))}
         />
-        <CharacterPanel {galaxy} {character} {log} />
+        <div class="side">
+          <CharacterPanel {galaxy} {character} {log} />
+          <ShipPanel {galaxy} {character} {refreshKey} onCharacter={(c) => (character = c)} />
+        </div>
       </div>
     </main>
   {/if}
@@ -118,6 +124,11 @@
   .who {
     display: flex;
     gap: 0.5rem;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
   }
   .layout {
     display: grid;

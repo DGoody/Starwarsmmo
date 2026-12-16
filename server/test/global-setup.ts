@@ -1,6 +1,7 @@
 import { createPool } from '../src/db';
 import { migrate } from '../src/migrate';
 import { loadContent } from '../src/content';
+import { loadDefs } from '../src/defs';
 
 export default async function setup() {
   const db = createPool(
@@ -9,5 +10,6 @@ export default async function setup() {
   await db.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
   await migrate(db);
   await loadContent(db);
+  await loadDefs(db);
   await db.end();
 }

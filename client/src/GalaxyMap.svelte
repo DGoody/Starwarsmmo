@@ -2,7 +2,8 @@
   import {
     createRng,
     planTravel,
-    scaledSeconds,
+    fuelCost,
+    tripSeconds,
     type CharacterView,
     type GalaxyData,
     type PlanetInfo,
@@ -130,8 +131,8 @@
   });
 
   const plan = (p: PlanetInfo) => (here ? planTravel(galaxy, here.id, p.id) : null);
-  const minutes = (baseSeconds: number) =>
-    Math.max(1, Math.round(scaledSeconds(baseSeconds, timeScale) / 60));
+  const minutes = (baseSeconds: number, hyperdriveClass: number) =>
+    Math.max(1, Math.round(tripSeconds(baseSeconds, hyperdriveClass, timeScale) / 60));
 
   async function go(p: PlanetInfo) {
     error = '';
@@ -255,7 +256,9 @@
     {#if sel}
       <h3>{sel.name} system</h3>
       <p class="dim">
-        {[sel.region, sel.sector, sel.grid ? `grid ${sel.grid}` : null].filter(Boolean).join(' · ')}
+        {[sel.region, sel.sector, sel.grid ? `grid ${sel.grid}` : null, `${sel.security} space`]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
       <ul>
         {#each tops as p (p.id)}
@@ -280,10 +283,16 @@
     {:else if character.status === 'traveling'}
       <!-- no actions while in hyperspace -->
     {:else if p.playable && pl}
-      <button disabled={busy || character.credits < pl.fee} onclick={() => go(p)}>
-        Travel · {pl.fee} cr · ~{minutes(pl.baseSeconds)} min
+      {@const ship = character.ship}
+      {@const fuel = ship ? fuelCost(pl.baseSeconds, ship.burnRate) : 0}
+      {@const ready =
+        ship !== null && ship.planetId === character.planetId && ship.status === 'ready'}
+      <button disabled={busy || !ready || !ship || ship.fuel < fuel} onclick={() => go(p)}>
+        Travel · {fuel} fuel · ~{ship ? minutes(pl.baseSeconds, ship.hyperdriveClass) : '?'} min
       </button>
-      {#if character.credits < pl.fee}<span class="err">not enough credits</span>{/if}
+      {#if !ship}<span class="err">no ship</span>
+      {:else if !ready}<span class="err">ship not here</span>
+      {:else if ship.fuel < fuel}<span class="err">needs refuel</span>{/if}
     {:else if !p.playable}
       <span class="dim"> · not yet open</span>
     {/if}

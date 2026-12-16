@@ -118,14 +118,13 @@ describe('ledger', () => {
   });
 
   it('conserves item assets the same way', async () => {
-    const a = await w.newPlayer();
     await withTx(w.db, (tx) =>
       postLedger(tx, 'test.item', [
         { account: 'sys:mint', asset: 'item:scrap', delta: -10 },
-        { account: charAccount(a.characterId), asset: 'item:scrap', delta: 10 },
+        { account: 'sys:escrow', asset: 'item:scrap', delta: 10 },
       ]),
     );
-    expect(await ledgerBalance(w.db, charAccount(a.characterId), 'item:scrap')).toBe(10);
+    expect(await ledgerBalance(w.db, 'sys:escrow', 'item:scrap')).toBe(10);
     expect((await verifyLedger(w.db)).ok).toBe(true);
   });
 });

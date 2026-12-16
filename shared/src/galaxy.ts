@@ -9,6 +9,7 @@ export interface SystemInfo {
   region: string | null; // e.g. 'Core Worlds', 'Outer Rim'
   sector: string | null; // e.g. 'Arkanis sector'
   grid: string | null; // Standard Galactic Grid cell, e.g. 'R-16'
+  security: 'safe' | 'regulated' | 'contested' | 'lawless';
 }
 export interface LaneInfo {
   a: number; // system id
@@ -43,13 +44,10 @@ export interface GalaxyData {
 
 /** Time to hop between planets inside the same system, in base seconds. */
 export const INTRA_SYSTEM_SECONDS = 90;
-/** Base seconds per travel-fee credit (fee = ceil(baseSeconds / TRAVEL_FEE_DIVISOR)). */
-export const TRAVEL_FEE_DIVISOR = 6;
 
 export interface TravelPlan {
   systemPath: number[]; // system ids, inclusive of both ends
   baseSeconds: number;
-  fee: number;
 }
 
 /** Dijkstra over hyperlanes between two planets. Returns null if unreachable or same planet. */
@@ -108,10 +106,35 @@ export function planTravel(
     while (systemPath[0] !== from.systemId) systemPath.unshift(prev.get(systemPath[0]!)!);
     baseSeconds = total + INTRA_SYSTEM_SECONDS; // launch + landing overhead
   }
-  return { systemPath, baseSeconds, fee: Math.ceil(baseSeconds / TRAVEL_FEE_DIVISOR) };
+  return { systemPath, baseSeconds };
 }
 
 /** Real-time duration of a trip given the server's TIME_SCALE (>=1 speeds things up). */
 export function scaledSeconds(baseSeconds: number, timeScale: number): number {
   return Math.max(1, Math.round(baseSeconds / timeScale));
+}
+
+/** Fuel units for a trip: burnRate is units per 100 base seconds of hyperspace time. */
+export function fuelCost(baseSeconds: number, burnRate: number): number {
+  return Math.ceil((baseSeconds / 100) * burnRate);
+}
+
+/** Real duration of a trip: the ship's hyperdrive class divides route time, then the server time scale. */
+export function tripSeconds(
+  baseSeconds: number,
+  hyperdriveClass: number,
+  timeScale: number,
+): number {
+  return scaledSeconds(baseSeconds / hyperdriveClass, timeScale);
+}
+
+const SECURITY_RANK = { safe: 0, regulated: 1, contested: 2, lawless: 3 } as const;
+/** The most dangerous security level on a route (risk hooks key off this). */
+export function worstSecurity(galaxy: GalaxyData, systemPath: number[]): SystemInfo['security'] {
+  let worst: SystemInfo['security'] = 'safe';
+  for (const id of systemPath) {
+    const s = galaxy.systems.find((x) => x.id === id);
+    if (s && SECURITY_RANK[s.security] > SECURITY_RANK[worst]) worst = s.security;
+  }
+  return worst;
 }

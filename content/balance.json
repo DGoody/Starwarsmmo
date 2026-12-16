@@ -1,0 +1,5 @@
+{
+  "balance": [
+    { "id": "economy", "refuelPricePerUnit": 2, "vendorSellRatio": 0.5, "carryMassCap": 300 }
+  ]
+}

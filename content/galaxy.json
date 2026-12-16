@@ -7,6 +7,7 @@
    "grid": "L-9",
    "region": "Core Worlds",
    "sector": "Corusca sector",
+   "security": "safe",
    "x": 993,
    "y": 612
   },
@@ -16,6 +17,7 @@
    "grid": "M-11",
    "region": "Core Worlds",
    "sector": "Corellian sector",
+   "security": "safe",
    "x": 1125,
    "y": 722
   },
@@ -25,6 +27,7 @@
    "grid": "M-10",
    "region": "Core Worlds",
    "sector": "Alderaan sector",
+   "security": "safe",
    "x": 1125,
    "y": 650
   },
@@ -34,6 +37,7 @@
    "grid": "M-10",
    "region": "Core Worlds",
    "sector": "Kuat sector",
+   "security": "safe",
    "x": 1125,
    "y": 718
   },
@@ -43,6 +47,7 @@
    "grid": "L-9",
    "region": "Core Worlds",
    "sector": "Bormea sector",
+   "security": "safe",
    "x": 1077,
    "y": 612
   },
@@ -52,6 +57,7 @@
    "grid": "L-9",
    "region": "Core Worlds",
    "sector": "Bormea sector",
+   "security": "safe",
    "x": 1035,
    "y": 570
   },
@@ -61,6 +67,7 @@
    "grid": "L-9",
    "region": "Core Worlds",
    "sector": "Bormea sector",
+   "security": "safe",
    "x": 1035,
    "y": 654
   },
@@ -70,6 +77,7 @@
    "grid": "M-12",
    "region": "Core Worlds",
    "sector": "Hosnian sector",
+   "security": "safe",
    "x": 1125,
    "y": 828
   },
@@ -79,6 +87,7 @@
    "grid": "M-11",
    "region": "Core Worlds",
    "sector": "Duro sector",
+   "security": "safe",
    "x": 1125,
    "y": 790
   },
@@ -88,6 +97,7 @@
    "grid": "L-13",
    "region": "Colonies",
    "sector": "Tapani sector",
+   "security": "regulated",
    "x": 1035,
    "y": 900
   },
@@ -97,6 +107,7 @@
    "grid": "O-17",
    "region": "Mid Rim",
    "sector": "Chommell sector",
+   "security": "safe",
    "x": 1305,
    "y": 1188
   },
@@ -106,6 +117,7 @@
    "grid": "R-17",
    "region": "Outer Rim",
    "sector": "Gaulus sector",
+   "security": "regulated",
    "x": 1575,
    "y": 1188
   },
@@ -115,6 +127,7 @@
    "grid": "U-6",
    "region": "Outer Rim",
    "sector": "Calamari sector",
+   "security": "regulated",
    "x": 1845,
    "y": 396
   },
@@ -124,6 +137,7 @@
    "grid": "M-17",
    "region": "Outer Rim",
    "sector": "Sullust sector",
+   "security": "regulated",
    "x": 1125,
    "y": 1188
   },
@@ -133,6 +147,7 @@
    "grid": "R-14",
    "region": "Mid Rim",
    "sector": "Bothan Space",
+   "security": "regulated",
    "x": 1575,
    "y": 972
   },
@@ -142,6 +157,7 @@
    "grid": "P-9",
    "region": "Mid Rim",
    "sector": "Mytaranor sector",
+   "security": "regulated",
    "x": 1395,
    "y": 612
   },
@@ -151,6 +167,7 @@
    "grid": "O-7",
    "region": "Outer Rim",
    "sector": "Mandalore sector",
+   "security": "contested",
    "x": 1305,
    "y": 468
   },
@@ -160,6 +177,7 @@
    "grid": "L-7",
    "region": "Mid Rim",
    "sector": "Bright Jewel sector",
+   "security": "contested",
    "x": 1035,
    "y": 468
   },
@@ -169,6 +187,7 @@
    "grid": "L-4",
    "region": "Outer Rim",
    "sector": "Raioballo sector",
+   "security": "contested",
    "x": 1035,
    "y": 252
   },
@@ -178,6 +197,7 @@
    "grid": "T-10",
    "region": "Outer Rim",
    "sector": "Kessel sector",
+   "security": "lawless",
    "x": 1755,
    "y": 684
   },
@@ -187,6 +207,7 @@
    "grid": "K-18",
    "region": "Outer Rim",
    "sector": "Anoat sector",
+   "security": "contested",
    "x": 912,
    "y": 1279
   },
@@ -196,6 +217,7 @@
    "grid": "K-18",
    "region": "Outer Rim",
    "sector": "Anoat sector",
+   "security": "regulated",
    "x": 978,
    "y": 1279
   },
@@ -205,6 +227,7 @@
    "grid": "K-18",
    "region": "Outer Rim",
    "sector": "Javin sector",
+   "security": "regulated",
    "x": 945,
    "y": 1222
   },
@@ -214,6 +237,7 @@
    "grid": "P-6",
    "region": "Outer Rim",
    "sector": "Gordian Reach",
+   "security": "contested",
    "x": 1395,
    "y": 396
   },
@@ -223,6 +247,7 @@
    "grid": "H-16",
    "region": "Outer Rim",
    "sector": "Zuma sector",
+   "security": "contested",
    "x": 675,
    "y": 1116
   },
@@ -232,6 +257,7 @@
    "grid": "M-19",
    "region": "Outer Rim",
    "sector": "Sluis sector",
+   "security": "lawless",
    "x": 1125,
    "y": 1332
   },
@@ -241,6 +267,7 @@
    "grid": "R-16",
    "region": "Outer Rim",
    "sector": "Arkanis sector",
+   "security": "lawless",
    "x": 1575,
    "y": 1150
   },
@@ -250,6 +277,7 @@
    "grid": "R-16",
    "region": "Outer Rim",
    "sector": "Arkanis sector",
+   "security": "contested",
    "x": 1575,
    "y": 1082
   },
@@ -259,6 +287,7 @@
    "grid": "N-19",
    "region": "Outer Rim",
    "sector": "Tarabba sector",
+   "security": "contested",
    "x": 1215,
    "y": 1332
   },
@@ -268,6 +297,7 @@
    "grid": "I-13",
    "region": "Inner Rim",
    "sector": "Jakku's sector",
+   "security": "lawless",
    "x": 765,
    "y": 900
   },
@@ -277,6 +307,7 @@
    "grid": "U-7",
    "region": "Outer Rim",
    "sector": "Lothal sector",
+   "security": "regulated",
    "x": 1845,
    "y": 468
   },
@@ -286,6 +317,7 @@
    "grid": "O-6",
    "region": "Outer Rim",
    "sector": "Quelii sector",
+   "security": "lawless",
    "x": 1305,
    "y": 396
   },
@@ -295,6 +327,7 @@
    "grid": "R-6",
    "region": "Outer Rim",
    "sector": "Thanium sector",
+   "security": "contested",
    "x": 1575,
    "y": 396
   },
@@ -304,6 +337,7 @@
    "grid": "L-19",
    "region": "Outer Rim",
    "sector": "Atravis sector",
+   "security": "lawless",
    "x": 1035,
    "y": 1332
   },
@@ -313,6 +347,7 @@
    "grid": "N-11",
    "region": "Colonies",
    "sector": "Quellor sector",
+   "security": "regulated",
    "x": 1215,
    "y": 756
   },
@@ -322,6 +357,7 @@
    "grid": "N-7",
    "region": "Outer Rim",
    "sector": "Ojoster sector",
+   "security": "lawless",
    "x": 1215,
    "y": 434
   },
@@ -331,6 +367,7 @@
    "grid": "N-7",
    "region": "Outer Rim",
    "sector": "Ojoster sector",
+   "security": "lawless",
    "x": 1215,
    "y": 502
   },
@@ -339,6 +376,7 @@
    "name": "Y'Toub",
    "grid": "S-12",
    "region": "Outer Rim",
+   "security": "lawless",
    "x": 1665,
    "y": 828
   },
@@ -347,6 +385,7 @@
    "name": "Bakura",
    "grid": "G-16",
    "region": "Wild Space",
+   "security": "contested",
    "x": 585,
    "y": 1116
   },
@@ -356,6 +395,7 @@
    "grid": "M-18",
    "region": "Outer Rim",
    "sector": "Seswenna sector",
+   "security": "regulated",
    "x": 1125,
    "y": 1260
   },
@@ -365,6 +405,7 @@
    "grid": "T-7",
    "region": "Outer Rim",
    "sector": "Lothal sector",
+   "security": "contested",
    "x": 1755,
    "y": 468
   },
@@ -374,6 +415,7 @@
    "grid": "S-15",
    "region": "Outer Rim",
    "sector": "Abrion sector",
+   "security": "contested",
    "x": 1665,
    "y": 1044
   },
@@ -383,6 +425,7 @@
    "grid": "H-10",
    "region": "Mid Rim",
    "sector": "Terrabe sector",
+   "security": "contested",
    "x": 675,
    "y": 684
   },
@@ -392,6 +435,7 @@
    "grid": "Q-15",
    "region": "Mid Rim",
    "sector": "Lambda sector",
+   "security": "regulated",
    "x": 1485,
    "y": 1044
   },
@@ -401,6 +445,7 @@
    "grid": "N-16",
    "region": "Mid Rim",
    "sector": "Dustig sector",
+   "security": "regulated",
    "x": 1215,
    "y": 1116
   },
@@ -410,6 +455,7 @@
    "grid": "U-8",
    "region": "Outer Rim",
    "sector": "Centrality",
+   "security": "contested",
    "x": 1845,
    "y": 540
   }

@@ -4,7 +4,50 @@ import type {
   CommandType,
   GalaxyData,
   ServerEvent,
+  ShipStats,
 } from '@swmmo/shared';
+
+export interface InventoryView {
+  ships: {
+    id: number;
+    classId: string;
+    name: string;
+    fuel: number;
+    fuelCapacity: number;
+    status: string;
+    locType: string;
+    locId: number;
+    active: boolean;
+  }[];
+  items: {
+    id: number;
+    typeId: string;
+    name: string;
+    kind: 'stack' | 'unique';
+    quantity: number;
+    locType: string;
+    locId: number;
+    condition: number | null;
+    soulbound: boolean;
+    hazard: string | null;
+    mass: number;
+    accessible: boolean;
+  }[];
+}
+export interface Catalog {
+  items: {
+    id: string;
+    name: string;
+    price: number;
+    vendors: string[];
+    hazard: string | null;
+    contraband: boolean;
+    mass: number;
+  }[];
+  ships: { id: string; name: string; price: number; soldAt: string[]; stats: ShipStats }[];
+  refuelPricePerUnit: number;
+  vendorSellRatio: number;
+}
 
 let token: string | null = localStorage.getItem('token');
 export const getToken = () => token;
@@ -54,8 +97,10 @@ export const api = {
       serverTime: string;
       timeScale: number;
     }>('/api/me'),
-  command: <T extends CommandType>(type: T, payload: CommandPayload<T>) =>
-    req<CharacterView>('/api/command', { method: 'POST', body: JSON.stringify({ type, payload }) }),
+  inventory: () => req<InventoryView>('/api/inventory'),
+  catalog: () => req<Catalog>('/api/catalog'),
+  command: <T extends CommandType, R = CharacterView>(type: T, payload: CommandPayload<T>) =>
+    req<R>('/api/command', { method: 'POST', body: JSON.stringify({ type, payload }) }),
 };
 
 /** Opens the push channel; reconnects automatically until closed. */

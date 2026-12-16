@@ -5,7 +5,7 @@ type Q = Db | Tx;
 
 export async function loadGalaxy(db: Q): Promise<GalaxyData> {
   const systems = await db.query(
-    `SELECT id, slug, name, x, y, region, sector, grid FROM systems ORDER BY id`,
+    `SELECT id, slug, name, x, y, region, sector, grid, security FROM systems ORDER BY id`,
   );
   const lanes = await db.query(
     `SELECT system_a AS a, system_b AS b, travel_seconds AS seconds, route, inferred FROM hyperlanes ORDER BY id`,
