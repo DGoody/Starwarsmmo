@@ -1,8 +1,13 @@
 # Foundations as built (M1a, M1b, M1c)
 
 This records what the foundational systems (plan section 2A) look like in code and the defaults chosen where the
-plan left a range. **`docs/PLAN.md` still holds the earlier v2 text; paste the latest plan over it if you want the
-repo copy to match** (the assistant only had a summary of the 2A version, not the verbatim text).
+plan left a range. `docs/PLAN.md` now holds the latest plan (v2 with section 3B ship fitting and combat);
+`docs/COMBAT.md` is the standalone combat handoff.
+
+**Known gap:** the latest plan's M1b calls for ships built on the section 3B fitting structure (slot layouts, PG/CPU/
+thermal/mass/volume/signature budgets, module assets in slots, derived-stats pipeline with golden tests, fitting
+screen). M1b as built has only a flat ship stat block (cargo, fuel, hyperdrive class, combat stats); the fitting model
+is still to do (also covered by M4.7).
 
 ## M1a — platform
 
